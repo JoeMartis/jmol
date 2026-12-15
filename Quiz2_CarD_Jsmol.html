@@ -16,7 +16,9 @@ var myInfo1 = {
   j2sPath: 'jsmol/j2s',
   disableJ2SLoadMonitor: true,
   disableInitialConsole: true,
-  script: 'load "structures/full_align_patchhighlight_colors.pse";'
+  // The session's surface has about 420,000 triangles. platformSpeed 5 draws it as dots only
+  // while the view is being dragged and in full again when it stops; the model is unchanged.
+  script: 'load "structures/full_align_patchhighlight_colors.pse"; set platformSpeed 5;'
 };
 </script>
 </head>

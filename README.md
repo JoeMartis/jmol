@@ -36,7 +36,7 @@ as it is:
 | --- | --- | --- |
 | `Quiz1_JsMOL_3E0D.html` | `structures/3E0D.pdb` | Works. |
 | `Quiz1_Jsmol_4G70.html` | `structures/4G7O.pdb` | Works, with the RNA polymerase drawn as a cartoon. It switches to the original surface once `4G7O_surface.jvxl` is added to `structures/`. |
-| `Quiz2_CarD_Jsmol.html` | `structures/full_align_patchhighlight_colors.pse` | Blank until that PyMOL session file is added to `structures/`. |
+| `Quiz2_CarD_Jsmol.html` | `structures/full_align_patchhighlight_colors.pse` | Works. The surface is drawn as dots while the view is dragged, to keep rotation responsive. |
 | `Quiz5_Sak5Gal4_1D66.html` | `structures/1D66.pdb` | Works. Rebuilt from the problem text because the original page was not available, so it has only a "Return to default view" button. |
 | `Quiz6_Jsmol_4U7B.html` | `structures/4U7B.pdb` | Works. |
 
