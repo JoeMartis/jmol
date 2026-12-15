@@ -35,7 +35,7 @@ as it is:
 | Page | Structure | Status |
 | --- | --- | --- |
 | `Quiz1_JsMOL_3E0D.html` | `structures/3E0D.pdb` | Works. |
-| `Quiz1_Jsmol_4G70.html` | `structures/4G7O.pdb` | Loads, but the RNA polymerase surface is missing until `4G7O_surface.jvxl` is added to `structures/`. |
+| `Quiz1_Jsmol_4G70.html` | `structures/4G7O.pdb` | Works, with the RNA polymerase drawn as a cartoon. It switches to the original surface once `4G7O_surface.jvxl` is added to `structures/`. |
 | `Quiz2_CarD_Jsmol.html` | `structures/full_align_patchhighlight_colors.pse` | Blank until that PyMOL session file is added to `structures/`. |
 | `Quiz5_Sak5Gal4_1D66.html` | `structures/1D66.pdb` | Works. Rebuilt from the problem text because the original page was not available, so it has only a "Return to default view" button. |
 | `Quiz6_Jsmol_4U7B.html` | `structures/4U7B.pdb` | Works. |
@@ -66,3 +66,9 @@ Then open `http://localhost:8000/`.
 JSmol is part of [Jmol](https://jmol.sourceforge.net/), distributed under the LGPL; see
 `jsmol/LICENSE.txt` and `jsmol/COPYRIGHT.txt`. Structures are from the
 [Protein Data Bank](https://www.rcsb.org/).
+
+## A trap when writing buttons
+
+Do not name a script variable `defaultView` (or anything else that is a property of `document`).
+Inside an `onclick="..."` attribute the browser looks names up on the page's `document` first,
+so `defaultView` there means the browser window, not your script, and the button does nothing.

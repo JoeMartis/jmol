@@ -13,7 +13,7 @@ var purple = '[145,92,148]';
 var orange = '[232,114,74]';
 var green  = '[92,170,84]';
 
-var defaultView = 'restrict not water; select all; spacefill off; wireframe off; cartoon off; ' +
+var defaultViewScript = 'restrict not water; select all; spacefill off; wireframe off; cartoon off; ' +
   'select protein and :a; cartoon on; color ' + purple + '; ' +
   'select protein and :b; cartoon on; color ' + orange + '; ' +
   'select dna; wireframe 0.25; color cpk; select dna and carbon; color [255,255,255]; ' +
@@ -28,7 +28,7 @@ var myInfo1 = {
   j2sPath: 'jsmol/j2s',
   disableJ2SLoadMonitor: true,
   disableInitialConsole: true,
-  script: 'load "structures/1D66.pdb"; ' + defaultView + ' zoomto 0 {not water} 0; zoom *0.9;'
+  script: 'load "structures/1D66.pdb"; ' + defaultViewScript + ' zoomto 0 {not water} 0; zoom *0.9; save orientation startView;'
 };
 </script>
 </head>
@@ -40,7 +40,7 @@ var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
 </div>
 
 <div class="buttons">
-<button type="button" onclick="Jmol.script(myJmol1, defaultView);">Return to default view</button>
+<button type="button" onclick="Jmol.script(myJmol1, defaultViewScript + ' restore orientation startView 0.5;');">Return to default view</button>
 </div>
 </body>
 </html>

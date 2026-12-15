@@ -6,9 +6,20 @@
 <link rel="stylesheet" href="viewer.css">
 <script src="jsmol/JSmol.min.js"></script>
 <script>
-// The surface file 4G7O_surface.jvxl was made for this course and is not in the
+// The RNA polymerase surface, 4G7O_surface.jvxl, was made for this course and is not in the
 // Protein Data Bank: copy it from the course's Files & Uploads into structures/.
-var surface = 'select :a,:b,:c,:d,:e; isosurface "structures/4G7O_surface.jvxl"; color isosurface [109,164,171]; ';
+// Until it is there, the polymerase is drawn as a cartoon in the same color instead.
+var surfaceFile = 'structures/4G7O_surface.jvxl';
+var haveSurface = false;
+try {
+  var check = new XMLHttpRequest();
+  check.open('HEAD', surfaceFile, false);
+  check.send();
+  haveSurface = check.status === 200;
+} catch (e) {}
+var surface = haveSurface
+  ? 'select :a,:b,:c,:d,:e; isosurface "' + surfaceFile + '"; color isosurface [109,164,171]; '
+  : 'select :a,:b,:c,:d,:e; cartoon on; color [109,164,171]; ';
 var sigmaDnaRna = 'select :f; cartoon on; color [73,150,204]; select 320-340:f; color [145,92,148]; select 323-326:f; spacefill on; color cpk; select 323-326:f and carbon; color [145,92,148]; select :g,:h,:i; wireframe 0.25; color cpk; select :g and carbon; color [227,171,36]; select :g and phosphorus; color [227,171,36]; select atomno=27581; color [227,171,36]; select :g; cartoon on; select :h and carbon; color [255,255,255]; select :h and phosphorus; color [255,255,255]; cartoon on; select atomno=27910; color [255,255,255]; select :h; cartoon on; select :i; color cpk; select :i and carbon; color [188,83,98];';
 
 var myInfo1 = {
