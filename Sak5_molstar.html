@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sak5 DNA-binding domain and DNA (PDB 1D66)</title>
+<link rel="stylesheet" href="molstar/molstar.css">
+<link rel="stylesheet" href="sak5_molstar.css">
+</head>
+<body>
+<aside id="sidebar">
+  <header id="title">
+    <h1>Sak5 DNA-binding domain bound to DNA</h1>
+    <ul id="legend">
+      <li><span class="chip" style="background:#915C94"></span>Sak5 domain 1</li>
+      <li><span class="chip" style="background:#E8724A"></span>Sak5 domain 2</li>
+      <li><span class="chip" style="background:#F2F2F2"></span>DNA</li>
+      <li><span class="chip round" style="background:#5CAA54"></span>Cd<sup>2+</sup></li>
+    </ul>
+  </header>
+
+  <nav id="views" aria-label="Views"></nav>
+
+  <div id="options" role="group" aria-label="Display options">
+    <label><input type="checkbox" id="opt-surface"> Protein surface</label>
+    <label><input type="checkbox" id="opt-labels"> Residue labels</label>
+    <label><input type="checkbox" id="opt-dna-cartoon"> DNA as ribbon</label>
+    <label><input type="checkbox" id="opt-spin"> Spin</label>
+  </div>
+
+  <div id="tools">
+    <button type="button" id="btn-measure" aria-pressed="false">Measure distance</button>
+    <button type="button" id="btn-clear">Clear measurements</button>
+    <button type="button" id="btn-tour" aria-pressed="false">Play tour</button>
+  </div>
+</aside>
+
+<main id="stage">
+  <div id="app" aria-label="Interactive 3D structure of two Sak5 DNA-binding domains bound to DNA"></div>
+  <div id="loading" role="status">Loading structure…</div>
+  <footer id="status">
+    <p id="caption"></p>
+    <p id="readout" aria-live="polite"></p>
+  </footer>
+</main>
+
+<script src="molstar/molstar.js"></script>
+<script src="sak5_molstar.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+/* Layout for the Mol* Sak5 viewer: controls in a sidebar, the 3D canvas in the rest of the frame. */
+html, body { height: 100%; margin: 0; background: #0b0e14; color: #e8eaf0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
+body { display: flex; }
+
+#sidebar { flex: 0 0 208px; box-sizing: border-box; padding: 12px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px;
+  background: #121722; border-right: 1px solid rgba(255, 255, 255, 0.10); }
+#stage { flex: 1 1 auto; position: relative; min-width: 0; }
+#app { position: absolute; inset: 0; }
+.msp-highlight-info, .msp-viewport-controls { display: none !important; }
+
+#title h1 { margin: 0 0 8px; font-size: 15px; line-height: 1.25; font-weight: 600; }
+#legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 12.5px; }
+#legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chip { flex: none; width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .35); }
+.chip.round { border-radius: 50%; }
+
+#views, #tools { display: flex; flex-direction: column; gap: 6px; }
+#options { display: flex; flex-direction: column; gap: 7px; }
+#options label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+
+button { font: inherit; color: inherit; cursor: pointer; text-align: left;
+  background: #1a2130; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; padding: 7px 10px; }
+button:hover { background: #28324a; }
+button:focus-visible, input:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+button[aria-pressed="true"] { background: #2b5cc4; border-color: #8ab4ff; }
+#views button kbd { opacity: .6; font: inherit; margin-right: 7px; }
+
+#status { position: absolute; z-index: 10; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px;
+  background: rgba(13, 17, 26, 0.80); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 10px;
+  pointer-events: none; }
+#status p { margin: 0; }
+#caption { color: #c9d1e3; }
+#caption:empty { display: none; }
+#readout { margin-top: 4px !important; font-variant-numeric: tabular-nums; }
+#readout b { color: #fff; }
+
+#loading { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  padding: 20px; text-align: center; background: #0b0e14; font-size: 16px; }
+#loading.hidden { display: none; }
+#loading a { color: #8ab4ff; }
+
+/* Narrow frames: controls move above the canvas and wrap. */
+@media (max-width: 640px) {
+  body { flex-direction: column; }
+  #sidebar { flex: none; flex-direction: row; flex-wrap: wrap; gap: 8px 12px; padding: 8px; max-height: 45%;
+    border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.10); }
+  #title { flex: 1 1 100%; }
+  #title h1 { margin-bottom: 4px; }
+  #legend { display: flex; flex-wrap: wrap; }
+  #views, #tools, #options { flex-direction: row; flex-wrap: wrap; }
+  button { padding: 5px 8px; }
+}
