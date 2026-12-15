@@ -7,6 +7,7 @@
 // window.MOLVIEW = {
 //   title:    heading shown in the sidebar
 //   pdb:      path of the structure file, or a list of paths when the molecules come as several files
+//   names:    with several files, what to call each one in the hover readout
 //   fallback: JSmol page to offer when WebGL is not available
 //   legend:   [{ color, label, round }]
 //   parts:    what to draw. Each part is
@@ -38,6 +39,8 @@
   var viewer, plugin, lib;
   var measuring = false, firstPick = null, tourTimer = null;
   var closeUp = false, widening = false;
+  var pending = Promise.resolve();
+  var files = [].concat(config.pdb).map(function (path) { return new URL(path, window.location.href).href; });
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -117,8 +120,8 @@
     var builder = lib.extensions.mvs.MVSData.createBuilder();
     builder.canvas({ background_color: BACKGROUND });
     builder.transition({ duration_ms: reducedMotion ? 0 : 900 });
-    var structures = [].concat(config.pdb).map(function (path) {
-      return builder.download({ url: new URL(path, window.location.href).href }).parse({ format: 'pdb' }).modelStructure({});
+    var structures = files.map(function (url) {
+      return builder.download({ url: url }).parse({ format: 'pdb' }).modelStructure({});
     });
     config.parts.filter(visible).forEach(function (part) { draw(structures, part); });
     aim(builder, structures, camera);
@@ -139,7 +142,24 @@
       b.setAttribute('aria-pressed', String(b.dataset.scene === scene.key));
     });
     if (camera) closeUp = !!camera.radius;
-    return viewer.loadMvsData(buildScene(camera), 'mvsj', { keepCamera: !camera });
+    var scene3d = buildScene(camera);
+    // One load at a time: a click that arrives while a scene is loading waits its turn, so the
+    // last thing clicked is always what ends up on screen.
+    pending = pending.then(function () {
+      return viewer.loadMvsData(scene3d, 'mvsj', { keepCamera: !camera, doNotReportErrors: true });
+    }).then(function () {
+      if (!loaded()) throw new Error('The structure file could not be loaded.');
+    });
+    var result = pending;
+    pending = pending.catch(function (error) {
+      console.error(error);
+      $('readout').textContent = 'This view could not be loaded. Check your connection and reload the page.';
+    });
+    return result;
+  }
+
+  function loaded() {
+    return plugin.managers.structure.hierarchy.current.structures.length > 0;
   }
 
   // Mol* shows only a slab around whatever the camera is focused on, which slices the front off
@@ -171,6 +191,9 @@
     if (!location) return null;
     var text = props.atom.auth_comp_id(location) + ' ' + props.residue.auth_seq_id(location) +
       ', chain ' + props.chain.auth_asym_id(location);
+    // With several files two molecules can share a chain letter, so say which molecule this is.
+    var file = files.indexOf(location.unit.model.entryId);
+    if (config.names && config.names[file]) text = config.names[file] + ': ' + text;
     if (SE.Loci.size(loci) === 1) {
       text += ', atom ' + props.atom.auth_atom_id(location) + ' (' + props.atom.type_symbol(location) + ')';
     }
@@ -180,7 +203,7 @@
   function onHover(event) {
     if (measuring) return;   // the readout line carries the measuring prompts
     var text = describe(event.current.loci);
-    if (text) $('readout').innerHTML = '<b>' + text + '</b>';
+    if (text) { $('readout').textContent = ''; $('readout').appendChild(element('b')).textContent = text; }
   }
 
   // ---- distance measurement --------------------------------------------------------------------
@@ -195,7 +218,7 @@
     if (!text) { firstPick = null; $('readout').textContent = 'Measure: click the first atom.'; return; }
     if (!firstPick) {
       firstPick = { loci: loci, text: text };
-      $('readout').innerHTML = 'Measure: first atom <b>' + text + '</b>. Now click the second atom.';
+      $('readout').textContent = 'Measure: first atom ' + text + '. Now click the second atom.';
       return;
     }
     var a = center(firstPick.loci), b = center(loci);
@@ -217,7 +240,7 @@
 
   function setSpin(on) {
     plugin.canvas3d.setProps({ trackball: { animate: on
-      ? { name: 'spin', params: { speed: 0.12 } }
+      ? { name: 'spin', params: { speed: 0.12, axis: [0, -1, 0] } }
       : { name: 'off', params: {} } } });
   }
 
@@ -236,7 +259,7 @@
     $('btn-tour').setAttribute('aria-pressed', String(on));
     $('btn-tour').textContent = on ? 'Stop tour' : 'Play tour';
     clearInterval(tourTimer);
-    if (!on) return;
+    if (!on) { $('caption').textContent = currentScene().caption || ''; return; }
     var stops = tourStops(), index = 0;
     stops[0]();
     tourTimer = setInterval(function () { index = (index + 1) % stops.length; stops[index](); }, 7000);
@@ -290,7 +313,8 @@
   function fail(error) {
     console.error(error);
     $('loading').classList.remove('hidden');
-    $('loading').innerHTML = '<span>This viewer could not start. It needs WebGL, which may not be available in this browser.' +
+    $('loading').innerHTML = '<span>This viewer could not start. Reload the page to try again; if it still fails, ' +
+      'this browser may not support WebGL.' +
       (config.fallback ? ' <a href="' + config.fallback + '">Open the standard viewer instead.</a>' : '') + '</span>';
   }
 
