@@ -39,6 +39,7 @@ as it is:
 | `Quiz2_CarD_Jsmol.html` | `structures/full_align_patchhighlight_colors.pse` | Works. The surface is drawn as dots while the view is dragged, to keep rotation responsive. |
 | `Quiz5_Sak5Gal4_1D66.html` | `structures/1D66.pdb` | Works. Rebuilt from the problem text because the original page was not available, so it has only a "Return to default view" button. |
 | `Quiz6_Jsmol_4U7B.html` | `structures/4U7B.pdb` | Works. |
+| `Sak5_molstar.html` | `structures/1D66.pdb` | Mol* version of the Sak5 viewer (`sak5_molstar.js`, `sak5_molstar.css`, `molstar/`). Needs WebGL; links to the JSmol page if it is missing. |
 
 The `.pdb` files are the standard Protein Data Bank entries (snapshot of 2026-01-01). If the
 course used edited copies, replace them with the ones from the course's Files & Uploads.

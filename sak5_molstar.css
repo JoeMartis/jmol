@@ -8,10 +8,12 @@ body { display: flex; }
   background: #121722; border-right: 1px solid rgba(255, 255, 255, 0.10); }
 #stage { flex: 1 1 auto; position: relative; min-width: 0; }
 #app { position: absolute; inset: 0; }
-.msp-highlight-info, .msp-viewport-controls { display: none !important; }
+/* Mol*'s own overlays are replaced by the sidebar and the status bar. */
+.msp-highlight-info, .msp-viewport-controls, .msp-state-snapshot-viewport-controls,
+.msp-snapshot-description-wrapper { display: none !important; }
 
 #title h1 { margin: 0 0 8px; font-size: 15px; line-height: 1.25; font-weight: 600; }
-#legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 12.5px; }
+#legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; }
 #legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .chip { flex: none; width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .35); }
 .chip.round { border-radius: 50%; }
@@ -35,6 +37,8 @@ button[aria-pressed="true"] { background: #2b5cc4; border-color: #8ab4ff; }
 #caption:empty { display: none; }
 #readout { margin-top: 4px !important; font-variant-numeric: tabular-nums; }
 #readout b { color: #fff; }
+#measurement { margin-top: 4px !important; color: #ffe08a; font-variant-numeric: tabular-nums; }
+#measurement:empty { display: none; }
 
 #loading { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
   padding: 20px; text-align: center; background: #0b0e14; font-size: 16px; }

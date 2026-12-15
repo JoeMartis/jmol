@@ -64,7 +64,8 @@
     { key: 'dimer', label: 'Dimer interface',
       caption: 'Where the two domains meet each other. Residues with an atom within 4 Å of the other domain are drawn as sticks.',
       show: [['A', 'dimer'], ['B', 'dimer']],
-      focus: { selector: residues('A', RESIDUES.dimer.A).concat(residues('B', RESIDUES.dimer.B)), radius: 22 } }
+      focus: { selector: [{ auth_asym_id: 'A', beg_auth_seq_id: 50, end_auth_seq_id: 64 },
+                          { auth_asym_id: 'B', beg_auth_seq_id: 50, end_auth_seq_id: 64 }], radius: 19 } }
   ];
 
   var state = { view: 'overview', surface: false, labels: false, dnaCartoon: false };
@@ -135,6 +136,7 @@
   function render(keepCamera) {
     var view = currentView();
     firstPick = null;
+    $('measurement').textContent = '';   // loading a scene removes the drawn measurements
     $('caption').textContent = view.caption;
     Array.prototype.forEach.call(document.querySelectorAll('#views button'), function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.view === view.key));
@@ -168,7 +170,7 @@
   }
 
   function onHover(event) {
-    if (measuring && firstPick) return;
+    if (measuring) return;   // the readout line carries the measuring prompts
     var text = describe(event.current.loci);
     if (text) $('readout').innerHTML = '<b>' + text + '</b>';
   }
@@ -187,7 +189,8 @@
     var a = center(firstPick.loci), b = center(loci);
     var distance = Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2));
     plugin.managers.structure.measurement.addDistance(firstPick.loci, loci);
-    $('readout').innerHTML = '<b>' + firstPick.text + '</b> to <b>' + text + '</b>: <b>' + distance.toFixed(2) + ' Å</b>';
+    $('measurement').textContent = 'Distance from ' + firstPick.text + ' to ' + text + ': ' + distance.toFixed(2) + ' Å';
+    $('readout').textContent = 'Measure: click the first atom of another pair, or turn Measure off.';
     firstPick = null;
   }
 
