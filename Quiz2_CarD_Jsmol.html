@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CarD</title>
+<link rel="stylesheet" href="viewer.css">
+<script src="jsmol/JSmol.min.js"></script>
+<script>
+// full_align_patchhighlight_colors.pse is a PyMOL session made for this course:
+// copy it from the course's Files & Uploads into structures/.
+var myInfo1 = {
+  width: '100%',
+  height: '100%',
+  color: '#000000',
+  use: 'HTML5',
+  j2sPath: 'jsmol/j2s',
+  disableJ2SLoadMonitor: true,
+  disableInitialConsole: true,
+  script: 'load "structures/full_align_patchhighlight_colors.pse";'
+};
+</script>
+</head>
+<body>
+<div class="viewer">
+<script>
+var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
+</script>
+</div>
+</body>
+</html>

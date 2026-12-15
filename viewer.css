@@ -1,0 +1,15 @@
+/* Shared layout for the JSmol viewer pages. Sized to fit an 817 x 700 iframe. */
+body {
+  margin: 0;
+  font-family: sans-serif;
+}
+.viewer {
+  width: 800px;
+  height: 600px;
+}
+.buttons {
+  margin-top: 8px;
+}
+.buttons button {
+  margin: 0 4px 4px 0;
+}

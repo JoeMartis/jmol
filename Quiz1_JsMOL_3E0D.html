@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>PDB 3E0D</title>
+<link rel="stylesheet" href="viewer.css">
+<script src="jsmol/JSmol.min.js"></script>
+<script>
+var myInfo1 = {
+  width: '100%',
+  height: '100%',
+  color: '#000000',
+  use: 'HTML5',
+  j2sPath: 'jsmol/j2s',
+  disableJ2SLoadMonitor: true,
+  disableInitialConsole: true,
+  script: 'load "structures/3E0D.pdb"; restrict :a,:c,:d; center selected; select :a; spacefill off; wireframe off; cartoon on; select :c,:d; spacefill off; wireframe off; cartoon on; color [255,255,255]; select 5-283:a; color [145,92,148]; select 284-495:a; color [227,171,36]; select 566-620:a; color [227,171,36]; select 496-565:a; color [109,164,171]; select 621-834:a; color [232,114,74]; select 835-1011:a; color [145,92,148]; select 1012-1205:a; color [145,92,148]; select 671:a; spacefill on; color cpk;'
+};
+</script>
+</head>
+<body>
+<div class="viewer">
+<script>
+var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
+</script>
+</div>
+
+<div class="buttons">
+<button type="button" onclick="Jmol.script(myJmol1, 'moveto 1.0 { -900 379 218 142.17} 266.0 4.47 52.45 {97.772 29.992498 49.843} 141.98314 {0 0 0} 0 0 0 2.34 0.0 0.0;');">Move to View 1</button>
+</div>
+</body>
+</html>

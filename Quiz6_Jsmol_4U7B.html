@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Mos1 transposase and DNA (PDB 4U7B)</title>
+<link rel="stylesheet" href="viewer.css">
+<script src="jsmol/JSmol.min.js"></script>
+<script>
+var defaultView = 'select all; spacefill off; wireframe off; cartoon off; select :a,:b; cartoon on; color [232,114,74]; select :b; color [73,150,204]; select :c,:d,:e,:f; cartoon on; select :d,:f; color [227,171,36]; select :c,:e; color [109,164,171]; select 54-59:d; wireframe 0.25; color cpk; select (54-59:d) and (carbon or phosphorus); color [227,171,36]; select 57-58:d and carbon; color [255,255,255];';
+
+var myInfo1 = {
+  width: '100%',
+  height: '100%',
+  color: '#000000',
+  use: 'HTML5',
+  j2sPath: 'jsmol/j2s',
+  disableJ2SLoadMonitor: true,
+  disableInitialConsole: true,
+  // Chains G, H and I are loaded but never drawn, so frame the view on A-F only.
+  script: 'load "structures/4U7B.pdb"; ' + defaultView + ' zoomto 0 {:a or :b or :c or :d or :e or :f} 0; zoom *0.8;'
+};
+</script>
+</head>
+<body>
+<div class="viewer">
+<script>
+var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
+</script>
+</div>
+
+<div class="buttons">
+<button type="button" onclick="Jmol.script(myJmol1, 'select 156:b,249:b,284:b; wireframe 0.25; color cpk; select (156:b,249:b,284:b) and carbon; color [188,83,98];');">Highlight the Catalytic Triad</button>
+<button type="button" onclick="Jmol.script(myJmol1, 'select 121:b,122:b,276:b,278:b; wireframe 0.25; color cpk; select (121:b,122:b,276:b,278:b) and carbon; color [145,92,148];');">Highlight the Amino Acids Surrounding T57</button>
+<button type="button" onclick="Jmol.script(myJmol1, 'restrict :b,:c,:d;');">Hide the second Mos1Mut and DNA</button>
+<button type="button" onclick="Jmol.script(myJmol1, defaultView);">Return to default view</button>
+</div>
+</body>
+</html>
