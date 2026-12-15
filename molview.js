@@ -162,19 +162,27 @@
     return plugin.managers.structure.hierarchy.current.structures.length > 0;
   }
 
-  // Mol* shows only a slab around whatever the camera is focused on, which slices the front off
-  // large surfaces and fills the cut in grey. Whenever the camera changes (scene loads and their
-  // animated moves reset the slab), widen it again to the whole depth of the scene.
-  // Close-up views (a camera with its own radius) keep the slab on purpose: it removes whatever
-  // would otherwise stand between the camera and the site being shown.
+  // Mol* draws only what lies within a sphere around the point the camera pivots on, and fills
+  // anything it cuts through in flat grey. Its largest sphere is the size of the scene, which is
+  // still too small when the pivot is off-center: the far side of a big surface then pokes out of
+  // it and gets sliced as the student rotates. Whenever the camera changes, make the sphere reach
+  // the furthest point of the scene from the current pivot.
+  // Close-up views (a camera with its own radius) keep their small sphere on purpose: it removes
+  // whatever would otherwise stand between the camera and the site being shown.
   function showWholeScene() {
     if (closeUp || widening) return;
-    var camera = plugin.canvas3d.camera, clipping = plugin.canvas3d.props.cameraClipping;
-    if (clipping.far || camera.state.radius < camera.state.radiusMax - 0.01) {
-      widening = true;   // setting the slab changes the camera, which would call this again
-      try { plugin.canvas3d.setProps({ cameraClipping: { radius: 0, far: false, minNear: 1 } }); }
-      finally { widening = false; }
-    }
+    var canvas = plugin.canvas3d, camera = canvas.camera, scene = canvas.boundingSphere;
+    var t = camera.state.target, c = scene.center;
+    var reach = scene.radius + Math.sqrt(Math.pow(t[0] - c[0], 2) + Math.pow(t[1] - c[1], 2) + Math.pow(t[2] - c[2], 2));
+    if (!(reach > 0)) return;   // nothing loaded yet
+    widening = true;            // the changes below move the camera, which would call this again
+    try {
+      if (canvas.props.cameraClipping.far) canvas.setProps({ cameraClipping: { radius: 0, far: false, minNear: 1 } });
+      if (camera.state.radius < reach - 0.01 || camera.state.radius > reach + 5) {
+        camera.setState({ radius: reach, radiusMax: reach }, 0);
+        canvas.requestDraw();
+      }
+    } finally { widening = false; }
   }
 
   function setScene(key) {
@@ -337,6 +345,8 @@
     plugin.managers.interactivity.setProps({ granularity: 'element' });
     plugin.canvas3d.setProps({ camera: { helper: { axes: { name: 'off', params: {} } } } });
     viewer.subscribe(plugin.canvas3d.camera.stateChanged, showWholeScene);
+    // Animated camera moves end without a change notice, so also check after each frame is drawn.
+    viewer.subscribe(plugin.canvas3d.didDraw, showWholeScene);
     viewer.subscribe(plugin.behaviors.interaction.hover, onHover);
     viewer.subscribe(plugin.behaviors.interaction.click, onClick);
     buildControls();
