@@ -37,6 +37,7 @@
   var state = { scene: config.scenes[0].key, toggles: {} };
   var viewer, plugin, lib;
   var measuring = false, firstPick = null, tourTimer = null;
+  var closeUp = false, widening = false;
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -137,7 +138,23 @@
     Array.prototype.forEach.call(document.querySelectorAll('#scenes button'), function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.scene === scene.key));
     });
+    if (camera) closeUp = !!camera.radius;
     return viewer.loadMvsData(buildScene(camera), 'mvsj', { keepCamera: !camera });
+  }
+
+  // Mol* shows only a slab around whatever the camera is focused on, which slices the front off
+  // large surfaces and fills the cut in grey. Whenever the camera changes (scene loads and their
+  // animated moves reset the slab), widen it again to the whole depth of the scene.
+  // Close-up views (a camera with its own radius) keep the slab on purpose: it removes whatever
+  // would otherwise stand between the camera and the site being shown.
+  function showWholeScene() {
+    if (closeUp || widening) return;
+    var camera = plugin.canvas3d.camera, clipping = plugin.canvas3d.props.cameraClipping;
+    if (clipping.far || camera.state.radius < camera.state.radiusMax - 0.01) {
+      widening = true;   // setting the slab changes the camera, which would call this again
+      try { plugin.canvas3d.setProps({ cameraClipping: { radius: 0, far: false, minNear: 1 } }); }
+      finally { widening = false; }
+    }
   }
 
   function setScene(key) {
@@ -295,6 +312,7 @@
     // Identify single atoms on hover, as the course's viewing instructions describe.
     plugin.managers.interactivity.setProps({ granularity: 'element' });
     plugin.canvas3d.setProps({ camera: { helper: { axes: { name: 'off', params: {} } } } });
+    viewer.subscribe(plugin.canvas3d.camera.stateChanged, showWholeScene);
     viewer.subscribe(plugin.behaviors.interaction.hover, onHover);
     viewer.subscribe(plugin.behaviors.interaction.click, onClick);
     buildControls();
