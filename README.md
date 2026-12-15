@@ -28,6 +28,7 @@ as it is:
 | `viewer.css` | Shared layout (800 × 600 viewer with buttons below). |
 | `structures/` | Structure files the pages load. |
 | `jsmol/` | JSmol 16.5.7 (`JSmol.min.js` and the `j2s` folder it loads its code from). |
+| `*_molstar.html`, `molview.js`, `molview.css`, `molstar/` | The Mol* pages; see below. |
 | `.nojekyll` | Tells GitHub Pages to serve `jsmol/j2s/_ES6`, which it would otherwise skip. |
 
 ## Pages
@@ -39,7 +40,34 @@ as it is:
 | `Quiz2_CarD_Jsmol.html` | `structures/full_align_patchhighlight_colors.pse` | Works. The surface is drawn as dots while the view is dragged, to keep rotation responsive. |
 | `Quiz5_Sak5Gal4_1D66.html` | `structures/1D66.pdb` | Works. Rebuilt from the problem text because the original page was not available, so it has only a "Return to default view" button. |
 | `Quiz6_Jsmol_4U7B.html` | `structures/4U7B.pdb` | Works. |
-| `Sak5_molstar.html` | `structures/1D66.pdb` | Mol* version of the Sak5 viewer (`sak5_molstar.js`, `sak5_molstar.css`, `molstar/`). Needs WebGL; links to the JSmol page if it is missing. |
+
+## Mol* pages
+
+A second set of pages draws the same structures with [Mol*](https://molstar.org/), which uses the
+graphics card and stays smooth on the large structures.
+
+| Page | Structure | Follows |
+| --- | --- | --- |
+| `Quiz1_3E0D_molstar.html` | `structures/3E0D.pdb` | `Quiz1_JsMOL_3E0D.html` |
+| `Quiz1_4G7O_molstar.html` | `structures/4G7O.pdb` | `Quiz1_Jsmol_4G70.html` |
+| `Quiz2_CarD_molstar.html` | `structures/CarD_session_*.pdb` | `Quiz2_CarD_Jsmol.html` |
+| `Sak5_molstar.html` | `structures/1D66.pdb` | `Quiz5_Sak5Gal4_1D66.html`, with extra views |
+| `Quiz6_4U7B_molstar.html` | `structures/4U7B.pdb` | `Quiz6_Jsmol_4U7B.html` |
+
+Each page is a short settings block (`window.MOLVIEW`) saying what to draw, in which colors, and
+which buttons to offer. `molview.js` turns that into the page and `molview.css` lays it out; the
+format is described at the top of `molview.js`. `molstar/` holds the Mol* 5.14.0 viewer (MIT).
+
+- Structure files are loaded unmodified. A page only chooses what is drawn and where the camera looks.
+- Chains, colors and buttons were copied from the JSmol pages. The saved viewpoints ("Move to View
+  1" and so on) were recovered by measuring where JSmol draws a sample of atoms for each one.
+- Mol* cannot open a PyMOL session, so the CarD page uses `CarD_session_CarD.pdb` and
+  `CarD_session_RNAP_DNA.pdb`: the session's own coordinates for the molecules it displays, exported
+  with JSmol and checked against the session atom for atom (identical names and numbering,
+  coordinates within 0.0005 Å). The session's fourth molecule is never displayed and is left out.
+- The Sak5 page adds views that draw the residues near the metal ions, the DNA and the other
+  domain. Those lists are computed from the coordinates with the distance cutoffs given in its
+  captions.
 
 The `.pdb` files are the standard Protein Data Bank entries (snapshot of 2026-01-01). If the
 course used edited copies, replace them with the ones from the course's Files & Uploads.

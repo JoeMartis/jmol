@@ -1,0 +1,305 @@
+// Shared engine for the Mol* viewer pages.
+//
+// Each page defines window.MOLVIEW (see the *_molstar.html files) and loads this script. The
+// structure file is loaded unmodified: a page only says which atoms to draw, how, in what color,
+// and where the camera looks.
+//
+// window.MOLVIEW = {
+//   title:    heading shown in the sidebar
+//   pdb:      path of the structure file, or a list of paths when the molecules come as several files
+//   fallback: JSmol page to offer when WebGL is not available
+//   legend:   [{ color, label, round }]
+//   parts:    what to draw. Each part is
+//               { select, as: 'cartoon' | 'sticks' | 'spheres' | 'surface' | 'label', color,
+//                 in: 1,                         which file it is in, when there are several (default 0)
+//                 elements: true | ['N', 'O'],   color those elements by element instead
+//                 colors: [[selector, color]],   recolor parts of it
+//                 opacity, size, text,           text is for as: 'label'
+//                 scenes: ['key'], if: 'toggle', unless: 'toggle' }   when to draw it
+//   scenes:   [{ key, label, caption, camera }]  alternative displays; one is always active
+//   cameras:  [{ label, camera }]                viewpoints that leave the display alone
+//   toggles:  [{ key, label }]                   checkboxes used by parts' if / unless
+//   camera:   starting camera when the first scene has none
+// }
+// A camera is { direction, up, focus: selector, radius }  (frame those atoms; add in: 1 for another file)
+//          or { direction, up, target: [x, y, z], distance }  (an exact viewpoint).
+
+(function () {
+  'use strict';
+
+  var config = window.MOLVIEW;
+  var BACKGROUND = '#0b0e14';
+  // Jmol's element colors, to match the color key in the course's viewing instructions.
+  var ELEMENT = { N: '#3050F8', O: '#FF0D0D', P: '#FF8000', S: '#FFFF30' };
+  var REPRESENTATION = { cartoon: 'cartoon', sticks: 'ball_and_stick', spheres: 'spacefill', surface: 'surface' };
+  var HINT = 'Hover over an atom to identify it. Drag to rotate, scroll to zoom, right-drag to move.';
+
+  var state = { scene: config.scenes[0].key, toggles: {} };
+  var viewer, plugin, lib;
+  var measuring = false, firstPick = null, tourTimer = null;
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function element(tag, attributes, html) {
+    var node = document.createElement(tag);
+    Object.keys(attributes || {}).forEach(function (name) { node.setAttribute(name, attributes[name]); });
+    if (html !== undefined) node.innerHTML = html;
+    return node;
+  }
+
+  // ---- page skeleton ---------------------------------------------------------------------------
+
+  function buildPage() {
+    document.title = config.title;
+    var legend = (config.legend || []).map(function (item) {
+      return '<li><span class="chip' + (item.round ? ' round' : '') + '" style="background:' + item.color + '"></span>' + item.label + '</li>';
+    }).join('');
+    document.body.innerHTML =
+      '<aside id="sidebar">' +
+        '<header id="title"><h1></h1><ul id="legend">' + legend + '</ul></header>' +
+        '<nav id="scenes" aria-label="Displays"></nav>' +
+        '<nav id="cameras" aria-label="Viewpoints"></nav>' +
+        '<div id="options" role="group" aria-label="Display options"></div>' +
+        '<div id="tools">' +
+          '<button type="button" id="btn-measure" aria-pressed="false">Measure distance</button>' +
+          '<button type="button" id="btn-clear">Clear measurements</button>' +
+          '<button type="button" id="btn-tour" aria-pressed="false">Play tour</button>' +
+        '</div>' +
+      '</aside>' +
+      '<main id="stage">' +
+        '<div id="app"></div>' +
+        '<div id="loading" role="status">Loading structure…</div>' +
+        '<footer id="status"><p id="caption"></p><p id="readout" aria-live="polite"></p>' +
+          '<p id="measurement" aria-live="polite"></p></footer>' +
+      '</main>';
+    document.querySelector('#title h1').textContent = config.title;
+    $('app').setAttribute('aria-label', 'Interactive 3D structure: ' + config.title);
+  }
+
+  // ---- scene description -----------------------------------------------------------------------
+
+  function visible(part) {
+    if (part.scenes && part.scenes.indexOf(state.scene) < 0) return false;
+    if (part.if && !state.toggles[part.if]) return false;
+    if (part.unless && state.toggles[part.unless]) return false;
+    return true;
+  }
+
+  function draw(structures, part) {
+    var component = structures[part.in || 0].component({ selector: part.select });
+    if (part.as === 'label') { component.label({ text: part.text }); return; }
+    var parameters = { type: REPRESENTATION[part.as] };
+    if (part.size) parameters.size_factor = part.size;
+    if (part.as === 'surface' && part.surface) parameters.surface_type = part.surface;
+    var representation = component.representation(parameters).color({ color: part.color });
+    var elements = part.elements === true ? Object.keys(ELEMENT) : (part.elements || []);
+    elements.forEach(function (symbol) {
+      representation.color({ selector: { type_symbol: symbol }, color: ELEMENT[symbol] });
+    });
+    (part.colors || []).forEach(function (pair) { representation.color({ selector: pair[0], color: pair[1] }); });
+    if (part.opacity !== undefined) representation.opacity({ opacity: part.opacity });
+  }
+
+  function aim(builder, structures, camera) {
+    if (!camera) return;
+    if (camera.target) {
+      var d = camera.direction, t = camera.target, k = camera.distance;
+      builder.camera({ target: t, position: [t[0] - d[0] * k, t[1] - d[1] * k, t[2] - d[2] * k], up: camera.up });
+    } else {
+      structures[camera.in || 0].component({ selector: camera.focus || 'all' })
+        .focus({ direction: camera.direction, up: camera.up, radius: camera.radius || null, radius_factor: 1.05 });
+    }
+  }
+
+  function buildScene(camera) {
+    var builder = lib.extensions.mvs.MVSData.createBuilder();
+    builder.canvas({ background_color: BACKGROUND });
+    builder.transition({ duration_ms: reducedMotion ? 0 : 900 });
+    var structures = [].concat(config.pdb).map(function (path) {
+      return builder.download({ url: new URL(path, window.location.href).href }).parse({ format: 'pdb' }).modelStructure({});
+    });
+    config.parts.filter(visible).forEach(function (part) { draw(structures, part); });
+    aim(builder, structures, camera);
+    return JSON.stringify(builder.getState());
+  }
+
+  function currentScene() {
+    return config.scenes.filter(function (s) { return s.key === state.scene; })[0];
+  }
+
+  // With no camera the student's own orientation is kept.
+  function render(camera) {
+    var scene = currentScene();
+    firstPick = null;
+    $('measurement').textContent = '';   // loading a scene removes the drawn measurements
+    $('caption').textContent = scene.caption || '';
+    Array.prototype.forEach.call(document.querySelectorAll('#scenes button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.scene === scene.key));
+    });
+    return viewer.loadMvsData(buildScene(camera), 'mvsj', { keepCamera: !camera });
+  }
+
+  function setScene(key) {
+    state.scene = key;
+    return render(currentScene().camera);
+  }
+
+  // ---- hover readout ---------------------------------------------------------------------------
+
+  function describe(loci) {
+    var SE = lib.structure.StructureElement, props = lib.structure.StructureProperties;
+    if (!SE.Loci.is(loci) || SE.Loci.isEmpty(loci)) return null;
+    var location = SE.Loci.getFirstLocation(loci);
+    if (!location) return null;
+    var text = props.atom.auth_comp_id(location) + ' ' + props.residue.auth_seq_id(location) +
+      ', chain ' + props.chain.auth_asym_id(location);
+    if (SE.Loci.size(loci) === 1) {
+      text += ', atom ' + props.atom.auth_atom_id(location) + ' (' + props.atom.type_symbol(location) + ')';
+    }
+    return text;
+  }
+
+  function onHover(event) {
+    if (measuring) return;   // the readout line carries the measuring prompts
+    var text = describe(event.current.loci);
+    if (text) $('readout').innerHTML = '<b>' + text + '</b>';
+  }
+
+  // ---- distance measurement --------------------------------------------------------------------
+
+  function center(loci) {
+    return lib.structure.StructureElement.Loci.getBoundary(loci).sphere.center;
+  }
+
+  function onClick(event) {
+    if (!measuring) return;
+    var loci = event.current.loci, text = describe(loci);
+    if (!text) { firstPick = null; $('readout').textContent = 'Measure: click the first atom.'; return; }
+    if (!firstPick) {
+      firstPick = { loci: loci, text: text };
+      $('readout').innerHTML = 'Measure: first atom <b>' + text + '</b>. Now click the second atom.';
+      return;
+    }
+    var a = center(firstPick.loci), b = center(loci);
+    var distance = Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2));
+    plugin.managers.structure.measurement.addDistance(firstPick.loci, loci);
+    $('measurement').textContent = 'Distance from ' + firstPick.text + ' to ' + text + ': ' + distance.toFixed(2) + ' Å';
+    $('readout').textContent = 'Measure: click the first atom of another pair, or turn Measure off.';
+    firstPick = null;
+  }
+
+  function setMeasuring(on) {
+    measuring = on;
+    firstPick = null;
+    $('btn-measure').setAttribute('aria-pressed', String(on));
+    $('readout').textContent = on ? 'Measure: click the first atom.' : HINT;
+  }
+
+  // ---- spin and tour ---------------------------------------------------------------------------
+
+  function setSpin(on) {
+    plugin.canvas3d.setProps({ trackball: { animate: on
+      ? { name: 'spin', params: { speed: 0.12 } }
+      : { name: 'off', params: {} } } });
+  }
+
+  // The tour visits every scene that has its own camera, then every extra viewpoint.
+  function tourStops() {
+    var stops = config.scenes.filter(function (s) { return s.camera; }).map(function (s) {
+      return function () { setScene(s.key); };
+    });
+    (config.cameras || []).forEach(function (c) {
+      stops.push(function () { render(c.camera); $('caption').textContent = c.label; });
+    });
+    return stops;
+  }
+
+  function setTour(on) {
+    $('btn-tour').setAttribute('aria-pressed', String(on));
+    $('btn-tour').textContent = on ? 'Stop tour' : 'Play tour';
+    clearInterval(tourTimer);
+    if (!on) return;
+    var stops = tourStops(), index = 0;
+    stops[0]();
+    tourTimer = setInterval(function () { index = (index + 1) % stops.length; stops[index](); }, 7000);
+  }
+
+  // ---- controls --------------------------------------------------------------------------------
+
+  function buildControls() {
+    var shortcuts = [];
+    if (config.scenes.length > 1) {
+      config.scenes.forEach(function (scene) {
+        var go = function () { setTour(false); setScene(scene.key); };
+        shortcuts.push(go);
+        var button = element('button', { type: 'button', 'data-scene': scene.key },
+          '<kbd>' + shortcuts.length + '</kbd>' + scene.label);
+        button.addEventListener('click', go);
+        $('scenes').appendChild(button);
+      });
+    }
+    (config.cameras || []).forEach(function (item) {
+      var go = function () { setTour(false); render(item.camera); };
+      shortcuts.push(go);
+      var button = element('button', { type: 'button' }, '<kbd>' + shortcuts.length + '</kbd>' + item.label);
+      button.addEventListener('click', go);
+      $('cameras').appendChild(button);
+    });
+
+    (config.toggles || []).forEach(function (toggle) {
+      var label = element('label', {}, '<input type="checkbox"> ' + toggle.label);
+      label.firstChild.addEventListener('change', function (e) { state.toggles[toggle.key] = e.target.checked; render(null); });
+      $('options').appendChild(label);
+    });
+    var spin = element('label', {}, '<input type="checkbox"> Spin');
+    spin.firstChild.addEventListener('change', function (e) { setSpin(e.target.checked); });
+    $('options').appendChild(spin);
+
+    $('btn-measure').addEventListener('click', function () { setMeasuring(!measuring); });
+    // Reloading the current scene is the simplest way to drop the measurements; the camera stays put.
+    $('btn-clear').addEventListener('click', function () { render(null).then(function () { setMeasuring(measuring); }); });
+    $('btn-tour').addEventListener('click', function () { setTour($('btn-tour').getAttribute('aria-pressed') !== 'true'); });
+    if (tourStops().length < 2) $('btn-tour').hidden = true;
+    $('readout').textContent = HINT;
+
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+      var n = parseInt(e.key, 10);
+      if (n >= 1 && n <= shortcuts.length) shortcuts[n - 1]();
+    });
+  }
+
+  function fail(error) {
+    console.error(error);
+    $('loading').classList.remove('hidden');
+    $('loading').innerHTML = '<span>This viewer could not start. It needs WebGL, which may not be available in this browser.' +
+      (config.fallback ? ' <a href="' + config.fallback + '">Open the standard viewer instead.</a>' : '') + '</span>';
+  }
+
+  // ---- start up --------------------------------------------------------------------------------
+
+  buildPage();
+  window.molstar.Viewer.create('app', {
+    layoutIsExpanded: false, layoutShowControls: false, layoutShowRemoteState: false,
+    layoutShowSequence: false, layoutShowLog: false, layoutShowLeftPanel: false,
+    viewportShowExpand: false, viewportShowSelectionMode: false, viewportShowAnimation: false,
+    viewportShowControls: false, viewportShowSettings: false, viewportShowTrajectoryControls: false,
+    viewportShowReset: false, viewportShowScreenshotControls: false, viewportShowToggleFullscreen: false,
+    viewportFocusBehavior: 'disabled', viewportBackgroundColor: BACKGROUND
+  }).then(function (created) {
+    viewer = created;
+    plugin = viewer.plugin;
+    lib = window.molstar.lib;
+    window.molview = { viewer: viewer, render: render };
+    // Identify single atoms on hover, as the course's viewing instructions describe.
+    plugin.managers.interactivity.setProps({ granularity: 'element' });
+    plugin.canvas3d.setProps({ camera: { helper: { axes: { name: 'off', params: {} } } } });
+    viewer.subscribe(plugin.behaviors.interaction.hover, onHover);
+    viewer.subscribe(plugin.behaviors.interaction.click, onClick);
+    buildControls();
+    return render(currentScene().camera || config.camera);
+  }).then(function () {
+    $('loading').classList.add('hidden');
+  }).catch(fail);
+})();

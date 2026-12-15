@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RNA polymerase holoenzyme with DNA and RNA</title>
+<link rel="stylesheet" href="molstar/molstar.css">
+<link rel="stylesheet" href="molview.css">
+</head>
+<body>
+<script>
+// RNA polymerase holoenzyme with promoter DNA and RNA (PDB 4G7O). Chains, colors, buttons and
+// saved viewpoints follow Quiz1_Jsmol_4G70.html. Only the first complex (chains A-I) is drawn.
+(function () {
+  // The five saved viewpoints: what the original page's Jmol moveto commands produce, measured from
+  // where JSmol draws the atoms.
+  var VIEWS = [
+    { label: 'Move to View 1', camera: {direction: [0.542, 0.376, 0.752], up: [-0.531, -0.541, 0.653], target: [61.2, 2.5, 61.1], distance: 91.7} },
+    { label: 'Move to View 2', camera: {direction: [-0.683, 0.059, 0.728], up: [0.016, -0.995, 0.095], target: [67.2, -3.6, 58.9], distance: 67.4} },
+    { label: 'Move to View 3', camera: {direction: [-0.974, 0.036, 0.224], up: [0.003, -0.985, 0.171], target: [67.9, 11.9, 62.6], distance: 91.5} },
+    { label: 'Move to View 4', camera: {direction: [-0.323, -0.928, -0.184], up: [0.892, -0.364, 0.268], target: [64.0, 1.5, 62.0], distance: 107.7} },
+    { label: 'Move to View 5', camera: {direction: [0.922, 0.293, -0.255], up: [-0.387, 0.747, -0.541], target: [70.0, 5.0, 74.7], distance: 86.9} }
+  ];
+  var TEAL = '#6DA4AB', BLUE = '#4996CC', PURPLE = '#915C94', GOLD = '#E3AB24', WHITE = '#FFFFFF', RED = '#BC5362';
+  function range(id, first, last) { return { auth_asym_id: id, beg_auth_seq_id: first, end_auth_seq_id: last }; }
+  var CORE = [range('A', 4, 229), range('B', 7, 228), range('C', 1, 1118), range('D', 3, 1498), range('E', 2, 95)];
+  var SIGMA = range('F', 78, 423), DNA1 = range('G', 4, 19), DNA2 = range('H', 1, 24), RNA = range('I', 1, 2);
+  var REST = ['all', 'small'];   // scenes in which sigma, DNA and RNA are drawn
+
+  window.MOLVIEW = {
+    title: 'RNA polymerase holoenzyme with DNA and RNA',
+    pdb: 'structures/4G7O.pdb',
+    fallback: 'Quiz1_Jsmol_4G70.html',
+    legend: [{ color: TEAL, label: 'RNA polymerase' }, { color: BLUE, label: 'Sigma' },
+             { color: GOLD, label: 'DNA (chain G)' }, { color: WHITE, label: 'DNA (chain H)' }, { color: RED, label: 'RNA' }],
+    parts: [
+      { select: CORE, as: 'surface', surface: 'gaussian', color: TEAL, scenes: ['all', 'core'] },
+      { select: SIGMA, as: 'cartoon', color: BLUE, colors: [[range('F', 320, 340), PURPLE]], scenes: REST },
+      { select: range('F', 323, 326), as: 'spheres', color: PURPLE, elements: true, scenes: REST },
+      { select: DNA1, as: 'cartoon', color: GOLD, scenes: REST },
+      { select: DNA1, as: 'sticks', color: GOLD, elements: ['N', 'O'], scenes: REST },
+      { select: DNA2, as: 'cartoon', color: WHITE, scenes: REST },
+      { select: DNA2, as: 'sticks', color: WHITE, elements: ['N', 'O'], scenes: REST },
+      { select: RNA, as: 'sticks', color: RED, elements: true, scenes: REST }
+    ],
+    scenes: [
+      { key: 'all', label: 'Show everything' },
+      { key: 'small', label: 'Show only sigma, DNA, and RNA' },
+      { key: 'core', label: 'Show RNA polymerase without sigma, DNA, and RNA' }
+    ],
+    cameras: VIEWS,
+    camera: { direction: [0, 0, -1], up: [0, 1, 0], focus: CORE.concat([SIGMA, DNA1, DNA2, RNA]) }
+  };
+})();
+</script>
+<script src="molstar/molstar.js"></script>
+<script src="molview.js"></script>
+</body>
+</html>

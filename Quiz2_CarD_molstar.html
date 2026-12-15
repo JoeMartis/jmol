@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarD bound to RNA polymerase and DNA</title>
+<link rel="stylesheet" href="molstar/molstar.css">
+<link rel="stylesheet" href="molview.css">
+</head>
+<body>
+<script>
+// CarD bound to the RNA polymerase / DNA complex, rebuilt from the PyMOL session
+// structures/full_align_patchhighlight_colors.pse, which Mol* cannot open.
+//
+// The two structure files hold the session's own coordinates for the molecules it displays,
+// exported unchanged (they match the session atom for atom to 0.0005 A). What is drawn, and in what
+// color, was read out of the session: CarD as a cartoon with Trp86 as spheres and five residues as
+// sticks, the DNA as sticks colored in runs, and the polymerase as a solvent-excluded surface
+// colored by chain. The session's fourth molecule (8 chains) is never displayed, so it is left out.
+(function () {
+  var CYAN = '#00FFFF', NITROGEN = '#3333FF', OXYGEN = '#FF4C4C';   // PyMOL's colors, as in the session
+  var MAGENTA = '#FF00FF', GREEN = '#00FF00', PALE = '#A5E5A5', WHITE = '#FFFFFF';
+  var RNAP = { A: '#B12121', B: '#FF3333', C: '#FFFF33', D: '#B78C4C', E: '#991999', H: '#4C4CFF' };
+  function range(id, first, last) { return { auth_asym_id: id, beg_auth_seq_id: first, end_auth_seq_id: last }; }
+  function residues(id, numbers) { return numbers.map(function (n) { return { auth_asym_id: id, auth_seq_id: n }; }); }
+  var byElement = [[{ type_symbol: 'N' }, NITROGEN], [{ type_symbol: 'O' }, OXYGEN]];
+
+  // Residue ranges leave out the three metal ions listed under chain D, which the session does not draw.
+  var POLYMERASE = [range('A', 6, 229), range('B', 6, 225), range('C', 2, 1116), range('D', 3, 1499),
+                    range('E', 2, 93), range('H', 93, 438)];
+  var DNA = [range('U', 1, 35), range('T', 171, 200)];
+  var START = { direction: [0.902, -0.431, 0.034], up: [-0.136, -0.209, 0.968], target: [135.1, 51.5, 92.8], distance: 140.0 };   // the session's opening viewpoint, measured from where JSmol draws the atoms
+
+  window.MOLVIEW = {
+    title: 'CarD bound to RNA polymerase and DNA',
+    pdb: ['structures/CarD_session_RNAP_DNA.pdb', 'structures/CarD_session_CarD.pdb'],
+    fallback: 'Quiz2_CarD_Jsmol.html',
+    legend: [{ color: CYAN, label: 'CarD' },
+             { color: RNAP.C, label: 'RNA polymerase chain C' }, { color: RNAP.D, label: 'chain D' },
+             { color: RNAP.H, label: 'chain H' }, { color: RNAP.A, label: 'chain A' },
+             { color: RNAP.B, label: 'chain B' }, { color: RNAP.E, label: 'chain E' },
+             { color: MAGENTA, label: 'DNA' }, { color: GREEN, label: 'DNA' }, { color: PALE, label: 'DNA' }, { color: WHITE, label: 'DNA' }],
+    parts: [
+      { select: POLYMERASE, as: 'surface', color: RNAP.D,
+        colors: POLYMERASE.map(function (r) { return [r, RNAP[r.auth_asym_id]]; }) },
+      { select: DNA, as: 'sticks', color: WHITE,
+        colors: [[range('U', 1, 6), MAGENTA], [range('U', 7, 12), PALE], [range('U', 13, 22), MAGENTA],
+                 [range('U', 23, 25), GREEN], [range('U', 26, 29), MAGENTA], [range('U', 30, 35), GREEN],
+                 [range('T', 171, 172), GREEN], [range('T', 176, 178), GREEN], [range('T', 190, 195), PALE]] },
+      { in: 1, select: range('A', 3, 164), as: 'cartoon', color: CYAN },
+      { in: 1, select: residues('A', [86]), as: 'spheres', color: CYAN, colors: byElement },
+      { in: 1, select: residues('A', [84, 89, 91, 119, 126]), as: 'sticks', color: CYAN, colors: byElement }
+    ],
+    scenes: [{ key: 'all', label: 'Default view' }],
+    cameras: [{ label: 'Starting viewpoint', camera: START }],
+    camera: START
+  };
+})();
+</script>
+<script src="molstar/molstar.js"></script>
+<script src="molview.js"></script>
+</body>
+</html>

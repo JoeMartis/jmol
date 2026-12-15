@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mos1 transposase and DNA</title>
+<link rel="stylesheet" href="molstar/molstar.css">
+<link rel="stylesheet" href="molview.css">
+</head>
+<body>
+<script>
+// Mos1 transposase and DNA (PDB 4U7B). Chains, colors and buttons follow Quiz6_Jsmol_4U7B.html.
+// Chains G, H and I are in the file but, as on that page, are never drawn.
+(function () {
+  var ORANGE = '#E8724A', BLUE = '#4996CC', GOLD = '#E3AB24', TEAL = '#6DA4AB', RED = '#BC5362', PURPLE = '#915C94';
+  function chain(id) { return { auth_asym_id: id }; }
+  function range(id, first, last) { return { auth_asym_id: id, beg_auth_seq_id: first, end_auth_seq_id: last }; }
+  function residues(id, numbers) { return numbers.map(function (n) { return { auth_asym_id: id, auth_seq_id: n }; }); }
+
+  window.MOLVIEW = {
+    title: 'Mos1 transposase bound to DNA',
+    pdb: 'structures/4U7B.pdb',
+    fallback: 'Quiz6_Jsmol_4U7B.html',
+    legend: [{ color: BLUE, label: 'Transposase (chain B)' }, { color: ORANGE, label: 'Transposase (chain A)' },
+             { color: GOLD, label: 'DNA (chains D, F)' }, { color: TEAL, label: 'DNA (chains C, E)' }],
+    parts: [
+      { select: range('A', 4, 345), as: 'cartoon', color: ORANGE, unless: 'only' },
+      { select: range('B', 4, 345), as: 'cartoon', color: BLUE },
+      { select: range('C', 4, 28), as: 'cartoon', color: TEAL },
+      { select: range('D', 29, 59), as: 'cartoon', color: GOLD },
+      { select: range('E', 4, 28), as: 'cartoon', color: TEAL, unless: 'only' },
+      { select: range('F', 29, 59), as: 'cartoon', color: GOLD, unless: 'only' },
+      // Nucleotides 54-59 of chain D as sticks: gold carbons and phosphorus, white carbons on 57 and 58.
+      { select: range('D', 54, 59), as: 'sticks', color: GOLD, elements: ['N', 'O'],
+        colors: [[{ auth_asym_id: 'D', auth_seq_id: 57, type_symbol: 'C' }, '#FFFFFF'],
+                 [{ auth_asym_id: 'D', auth_seq_id: 58, type_symbol: 'C' }, '#FFFFFF']] },
+      { select: residues('B', [156, 249, 284]), as: 'sticks', color: RED, elements: true, if: 'triad' },
+      { select: residues('B', [121, 122, 276, 278]), as: 'sticks', color: PURPLE, elements: true, if: 't57' }
+    ],
+    toggles: [{ key: 'triad', label: 'Highlight the catalytic triad' },
+              { key: 't57', label: 'Highlight the amino acids surrounding T57' },
+              { key: 'only', label: 'Hide the second Mos1Mut and DNA' }],
+    scenes: [{ key: 'all', label: 'Default view' }],
+    cameras: [{ label: 'Starting viewpoint',
+                camera: { direction: [0, 0, -1], up: [0, 1, 0], focus: ['A', 'B', 'C', 'D', 'E', 'F'].map(chain) } }],
+    camera: { direction: [0, 0, -1], up: [0, 1, 0], focus: ['A', 'B', 'C', 'D', 'E', 'F'].map(chain) }
+  };
+})();
+</script>
+<script src="molstar/molstar.js"></script>
+<script src="molview.js"></script>
+</body>
+</html>

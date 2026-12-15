@@ -1,4 +1,4 @@
-/* Layout for the Mol* Sak5 viewer: controls in a sidebar, the 3D canvas in the rest of the frame. */
+/* Layout for the Mol* viewer pages: controls in a sidebar, the 3D canvas in the rest of the frame. */
 html, body { height: 100%; margin: 0; background: #0b0e14; color: #e8eaf0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
 body { display: flex; }
@@ -18,7 +18,8 @@ body { display: flex; }
 .chip { flex: none; width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .35); }
 .chip.round { border-radius: 50%; }
 
-#views, #tools { display: flex; flex-direction: column; gap: 6px; }
+#scenes, #cameras, #tools { display: flex; flex-direction: column; gap: 6px; }
+#scenes:empty, #cameras:empty, #options:empty { display: none; }
 #options { display: flex; flex-direction: column; gap: 7px; }
 #options label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
 
@@ -27,7 +28,7 @@ button { font: inherit; color: inherit; cursor: pointer; text-align: left;
 button:hover { background: #28324a; }
 button:focus-visible, input:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
 button[aria-pressed="true"] { background: #2b5cc4; border-color: #8ab4ff; }
-#views button kbd { opacity: .6; font: inherit; margin-right: 7px; }
+#scenes button kbd, #cameras button kbd { opacity: .6; font: inherit; margin-right: 7px; }
 
 #status { position: absolute; z-index: 10; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px;
   background: rgba(13, 17, 26, 0.80); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 10px;
@@ -53,6 +54,6 @@ button[aria-pressed="true"] { background: #2b5cc4; border-color: #8ab4ff; }
   #title { flex: 1 1 100%; }
   #title h1 { margin-bottom: 4px; }
   #legend { display: flex; flex-wrap: wrap; }
-  #views, #tools, #options { flex-direction: row; flex-wrap: wrap; }
+  #scenes, #cameras, #tools, #options { flex-direction: row; flex-wrap: wrap; }
   button { padding: 5px 8px; }
 }

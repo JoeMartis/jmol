@@ -3,49 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sak5 DNA-binding domain and DNA (PDB 1D66)</title>
+<title>Sak5 DNA-binding domain bound to DNA</title>
 <link rel="stylesheet" href="molstar/molstar.css">
-<link rel="stylesheet" href="sak5_molstar.css">
+<link rel="stylesheet" href="molview.css">
 </head>
 <body>
-<aside id="sidebar">
-  <header id="title">
-    <h1>Sak5 DNA-binding domain bound to DNA</h1>
-    <ul id="legend">
-      <li><span class="chip" style="background:#915C94"></span>Sak5 domain 1</li>
-      <li><span class="chip" style="background:#E8724A"></span>Sak5 domain 2</li>
-      <li><span class="chip" style="background:#F2F2F2"></span>DNA</li>
-      <li><span class="chip round" style="background:#5CAA54"></span>Cd<sup>2+</sup></li>
-    </ul>
-  </header>
+<script>
+// Sak5 DNA-binding domain and DNA (PDB 1D66).
+// The residue lists were computed from the coordinates in structures/1D66.pdb:
+//   metal: side chains with an atom within 3.2 A of a Cd ion
+//   dna:   protein residues with an atom within 3.5 A of the DNA
+//   dimer: residues with an atom within 4.0 A of the other protein chain
+(function () {
+  var PURPLE = '#915C94', ORANGE = '#E8724A', WHITE = '#F2F2F2', GREEN = '#5CAA54';
+  var COLOR = { A: PURPLE, B: ORANGE };
+  var NEAR = {
+    metal: { A: [11, 14, 21, 28, 31, 38], B: [11, 14, 21, 28, 31, 38] },
+    dna: { A: [8, 9, 15, 17, 18, 20, 21, 23, 43, 49, 50, 51], B: [9, 10, 15, 17, 18, 20, 21, 46, 49, 50, 51] },
+    dimer: { A: [46, 47, 48, 49, 50, 51, 53, 54, 57, 58, 60, 61, 64], B: [46, 47, 48, 49, 50, 51, 53, 54, 57, 58, 60, 61, 64] }
+  };
+  // Three-letter names for the labels, read from the same file (chains A and B are identical).
+  var NAME = { 8: 'GLU', 9: 'GLN', 10: 'ALA', 11: 'CYS', 14: 'CYS', 15: 'ARG', 17: 'LYS', 18: 'LYS', 20: 'LYS',
+    21: 'CYS', 23: 'LYS', 28: 'CYS', 31: 'CYS', 38: 'CYS', 43: 'LYS', 46: 'ARG', 47: 'SER', 48: 'PRO', 49: 'LEU',
+    50: 'THR', 51: 'ARG', 53: 'HIS', 54: 'LEU', 57: 'VAL', 58: 'GLU', 60: 'ARG', 61: 'LEU', 64: 'LEU' };
 
-  <nav id="views" aria-label="Views"></nav>
+  function range(chain, first, last) { return { auth_asym_id: chain, beg_auth_seq_id: first, end_auth_seq_id: last }; }
+  function residues(chain, numbers) { return numbers.map(function (n) { return { auth_asym_id: chain, auth_seq_id: n }; }); }
 
-  <div id="options" role="group" aria-label="Display options">
-    <label><input type="checkbox" id="opt-surface"> Protein surface</label>
-    <label><input type="checkbox" id="opt-labels"> Residue labels</label>
-    <label><input type="checkbox" id="opt-dna-cartoon"> DNA as ribbon</label>
-    <label><input type="checkbox" id="opt-spin"> Spin</label>
-  </div>
+  // Chains D and E also hold water molecules in the file, so the DNA is selected by residue range.
+  var DNA = [range('D', 1, 19), range('E', 20, 38)];
+  var PROTEIN = [range('A', 8, 64), range('B', 8, 64)];
+  // Camera: looking across the DNA with its axis vertical, so the two domains sit top and bottom.
+  var FRONT = [-0.104, 0.12, -0.987], UP = [0.005, 0.993, 0.12];
+  function look(focus, radius) { return { direction: FRONT, up: UP, focus: focus, radius: radius }; }
 
-  <div id="tools">
-    <button type="button" id="btn-measure" aria-pressed="false">Measure distance</button>
-    <button type="button" id="btn-clear">Clear measurements</button>
-    <button type="button" id="btn-tour" aria-pressed="false">Play tour</button>
-  </div>
-</aside>
+  var parts = [
+    { select: PROTEIN[0], as: 'cartoon', color: PURPLE },
+    { select: PROTEIN[1], as: 'cartoon', color: ORANGE },
+    { select: PROTEIN[0], as: 'surface', color: PURPLE, opacity: 0.3, if: 'surface' },
+    { select: PROTEIN[1], as: 'surface', color: ORANGE, opacity: 0.3, if: 'surface' },
+    { select: DNA, as: 'sticks', color: WHITE, elements: true, unless: 'ribbon' },
+    { select: DNA, as: 'cartoon', color: WHITE, if: 'ribbon' },
+    { select: { type_symbol: 'CD' }, as: 'spheres', color: GREEN, size: 0.6 }
+  ];
+  // Sticks, and optional labels, for the residues each close-up scene is about.
+  [['metal1', 'A', 'metal'], ['metal2', 'B', 'metal'], ['dna1', 'A', 'dna'], ['dna2', 'B', 'dna'],
+   ['dimer', 'A', 'dimer'], ['dimer', 'B', 'dimer']].forEach(function (row) {
+    var scene = row[0], chain = row[1], numbers = NEAR[row[2]][chain];
+    parts.push({ select: residues(chain, numbers), as: 'sticks', color: COLOR[chain], elements: true, scenes: [scene] });
+    numbers.forEach(function (n) {
+      parts.push({ select: { auth_asym_id: chain, auth_seq_id: n }, as: 'label', text: NAME[n] + ' ' + n, scenes: [scene], if: 'labels' });
+    });
+  });
 
-<main id="stage">
-  <div id="app" aria-label="Interactive 3D structure of two Sak5 DNA-binding domains bound to DNA"></div>
-  <div id="loading" role="status">Loading structure…</div>
-  <footer id="status">
-    <p id="caption"></p>
-    <p id="readout" aria-live="polite"></p>
-    <p id="measurement" aria-live="polite"></p>
-  </footer>
-</main>
-
+  window.MOLVIEW = {
+    title: 'Sak5 DNA-binding domain bound to DNA',
+    pdb: 'structures/1D66.pdb',
+    fallback: 'Quiz5_Sak5Gal4_1D66.html',
+    legend: [{ color: PURPLE, label: 'Sak5 domain 1' }, { color: ORANGE, label: 'Sak5 domain 2' },
+             { color: WHITE, label: 'DNA' }, { color: GREEN, label: 'Cd<sup>2+</sup>', round: true }],
+    parts: parts,
+    toggles: [{ key: 'surface', label: 'Protein surface' }, { key: 'labels', label: 'Residue labels' },
+              { key: 'ribbon', label: 'DNA as ribbon' }],
+    scenes: [
+      { key: 'overview', label: 'Whole complex', camera: look(PROTEIN.concat(DNA)),
+        caption: 'Two Sak5 DNA-binding domains (purple and orange) bound to double-stranded DNA, with four Cd²⁺ ions (green).' },
+      { key: 'metal1', label: 'Metal site, domain 1', camera: look(residues('A', NEAR.metal.A), 15),
+        caption: 'The two Cd²⁺ ions in the purple domain. Side chains with an atom within 3.2 Å of an ion are drawn as sticks.' },
+      { key: 'metal2', label: 'Metal site, domain 2', camera: look(residues('B', NEAR.metal.B), 15),
+        caption: 'The two Cd²⁺ ions in the orange domain. Side chains with an atom within 3.2 Å of an ion are drawn as sticks.' },
+      { key: 'dna1', label: 'DNA contacts, domain 1', camera: look(residues('A', [15, 17, 18, 20, 23]), 18),
+        caption: 'Where the purple domain meets the DNA. Residues with an atom within 3.5 Å of the DNA are drawn as sticks.' },
+      { key: 'dna2', label: 'DNA contacts, domain 2', camera: look(residues('B', [15, 17, 18, 20]), 18),
+        caption: 'Where the orange domain meets the DNA. Residues with an atom within 3.5 Å of the DNA are drawn as sticks.' },
+      { key: 'dimer', label: 'Dimer interface', camera: look([range('A', 50, 64), range('B', 50, 64)], 19),
+        caption: 'Where the two domains meet each other. Residues with an atom within 4 Å of the other domain are drawn as sticks.' }
+    ]
+  };
+})();
+</script>
 <script src="molstar/molstar.js"></script>
-<script src="sak5_molstar.js"></script>
+<script src="molview.js"></script>
 </body>
 </html>
