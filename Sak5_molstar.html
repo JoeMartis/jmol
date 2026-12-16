@@ -38,7 +38,9 @@
   var PROTEIN = [range('A', 8, 64), range('B', 8, 64)];
   // Camera: looking across the DNA with its axis vertical, so the two domains sit top and bottom.
   var FRONT = [-0.104, 0.12, -0.987], UP = [0.005, 0.993, 0.12];
-  function look(focus, radius) { return { direction: FRONT, up: UP, focus: focus, radius: radius }; }
+  // Domain 2 sits behind the DNA from that side, so its close-ups look from the opposite one.
+  var BACK = [0.104, -0.12, 0.987];
+  function look(focus, radius, direction) { return { direction: direction || FRONT, up: UP, focus: focus, radius: radius }; }
 
   var parts = [
     { select: PROTEIN[0], as: 'cartoon', color: PURPLE },
@@ -74,11 +76,11 @@
         caption: 'Two Sak5 DNA-binding domains, drawn as purple and orange ribbons, bound to double-stranded DNA drawn as sticks with white carbons. Each domain holds two Cd²⁺ ions, drawn as green spheres.' },
       { key: 'metal1', label: 'Metal site, domain 1', camera: look(residues('A', NEAR.metal.A), 15),
         caption: 'The two Cd²⁺ ions in the purple domain. Side chains with an atom within 3.2 Å of an ion are drawn as sticks.' },
-      { key: 'metal2', label: 'Metal site, domain 2', camera: look(residues('B', NEAR.metal.B), 15),
+      { key: 'metal2', label: 'Metal site, domain 2', camera: look(residues('B', NEAR.metal.B), 15, BACK),
         caption: 'The two Cd²⁺ ions in the orange domain. Side chains with an atom within 3.2 Å of an ion are drawn as sticks.' },
       { key: 'dna1', label: 'DNA contacts, domain 1', camera: look(residues('A', [15, 17, 18, 20, 23]), 18),
         caption: 'Where the purple domain meets the DNA. Residues with an atom within 3.5 Å of the DNA are drawn as sticks.' },
-      { key: 'dna2', label: 'DNA contacts, domain 2', camera: look(residues('B', [15, 17, 18, 20]), 18),
+      { key: 'dna2', label: 'DNA contacts, domain 2', camera: look(residues('B', [15, 17, 18, 20]), 18, BACK),
         caption: 'Where the orange domain meets the DNA. Residues with an atom within 3.5 Å of the DNA are drawn as sticks.' },
       { key: 'dimer', label: 'Dimer interface', camera: look([range('A', 50, 64), range('B', 50, 64)], 19),
         caption: 'Where the two domains meet each other. Residues with an atom within 4 Å of the other domain are drawn as sticks.' }

@@ -44,7 +44,7 @@
   var state = { scene: config.scenes[0].key, toggles: {} };
   var viewer, plugin, lib;
   var measuring = false, firstPick = null, tourTimer = null;
-  var closeUp = false, widening = false;
+  var widening = false;
   var pending = Promise.resolve(), spinning = false;
   var files = [].concat(config.pdb).map(function (path) { return new URL(path, window.location.href).href; });
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -161,7 +161,6 @@
     Array.prototype.forEach.call(document.querySelectorAll('#scenes button'), function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.scene === scene.key));
     });
-    if (camera) closeUp = !!camera.radius;
     var scene3d = buildScene(camera);
     // One load at a time: a click that arrives while a scene is loading waits its turn, so the
     // last thing clicked is always what ends up on screen.
@@ -188,10 +187,10 @@
   // still too small when the pivot is off-center: the far side of a big surface then pokes out of
   // it and gets sliced as the student rotates. Whenever the camera changes, make the sphere reach
   // the furthest point of the scene from the current pivot.
-  // Close-up views (a camera with its own radius) keep their small sphere on purpose: it removes
-  // whatever would otherwise stand between the camera and the site being shown.
+  // This applies to close-up views too: cutting the foreground away there left atoms sliced in half,
+  // so a close-up should instead look from a side where nothing stands in the way.
   function showWholeScene() {
-    if (closeUp || widening) return;
+    if (widening) return;
     var canvas = plugin.canvas3d, camera = canvas.camera, scene = canvas.boundingSphere;
     var t = camera.state.target, c = scene.center;
     var reach = scene.radius + Math.sqrt(Math.pow(t[0] - c[0], 2) + Math.pow(t[1] - c[1], 2) + Math.pow(t[2] - c[2], 2));
