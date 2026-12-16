@@ -34,7 +34,9 @@
   window.MOLVIEW = {
     title: 'CarD bound to RNA polymerase and DNA',
     pdb: ['structures/CarD_session_RNAP_DNA.pdb', 'structures/CarD_session_CarD.pdb'],
-    names: ['RNA polymerase / DNA', 'CarD'],   // both files have a chain A
+    // one set of names per file: both files have a chain A
+    chains: [{ A: 'RNA polymerase', B: 'RNA polymerase', C: 'RNA polymerase', D: 'RNA polymerase', E: 'RNA polymerase',
+               H: 'RNA polymerase', T: 'DNA', U: 'DNA' }, { A: 'CarD' }],
     fallback: 'Quiz2_CarD_Jsmol.html',
     legend: [{ color: CYAN, label: 'CarD' },
              { color: RNAP.C, label: 'RNA polymerase chain C' }, { color: RNAP.D, label: 'chain D' },
@@ -52,7 +54,8 @@
       { in: 1, select: residues('A', [86]), as: 'spheres', color: CYAN, colors: byElement },
       { in: 1, select: residues('A', [84, 89, 91, 119, 126]), as: 'sticks', color: CYAN, colors: byElement }
     ],
-    scenes: [{ key: 'all', label: 'Default view' }],
+    scenes: [{ key: 'all', label: 'Default view',
+               caption: 'CarD, drawn as a cyan ribbon, bound to RNA polymerase, drawn as a surface with one color per chain, and to DNA, drawn as sticks in magenta, green, pale green and white. One CarD residue is drawn as spheres and five as sticks.' }],
     cameras: [{ label: 'Starting viewpoint', camera: START }],
     camera: START
   };

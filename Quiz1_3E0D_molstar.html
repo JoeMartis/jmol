@@ -24,7 +24,8 @@
     title: 'DNA polymerase III α subunit bound to DNA',
     pdb: 'structures/3E0D.pdb',
     fallback: 'Quiz1_JsMOL_3E0D.html',
-    legend: [{ color: WHITE, label: 'DNA' }, { color: CARBON, label: 'Residue 671 (spheres)', round: true }],
+    legend: [{ color: WHITE, label: 'DNA' }, { color: CARBON, label: 'Highlighted residue (spheres)', round: true }],
+    chains: { A: 'DNA polymerase III α', C: 'DNA', D: 'DNA' },
     parts: [
       { select: range('A', 5, 1205), as: 'cartoon', color: PURPLE,
         colors: [[range('A', 284, 495), GOLD], [range('A', 566, 620), GOLD], [range('A', 496, 565), TEAL],
@@ -32,7 +33,8 @@
       { select: [range('C', 6, 25), range('D', 3, 20)], as: 'cartoon', color: WHITE },
       { select: { auth_asym_id: 'A', auth_seq_id: 671 }, as: 'spheres', color: CARBON, elements: true }
     ],
-    scenes: [{ key: 'all', label: 'Default view' }],
+    scenes: [{ key: 'all', label: 'Default view',
+               caption: 'The DNA polymerase III α subunit, drawn as a ribbon colored by region in purple, gold, teal and orange, bound to DNA drawn as a white ribbon. One residue of the polymerase is drawn as spheres.' }],
     cameras: [
       { label: 'Starting viewpoint', camera: { direction: [0, 0, -1], up: [0, 1, 0], focus: SHOWN } },
       { label: 'Move to View 1', camera: VIEW1 }

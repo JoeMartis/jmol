@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Sak5 DNA-binding domain and DNA (PDB 1D66)</title>
+<title>Sak5 DNA-binding domain bound to DNA</title>
 <link rel="stylesheet" href="viewer.css">
 <script src="jsmol/JSmol.min.js"></script>
 <script>
@@ -11,7 +11,7 @@
 // and the four Cd2+ ions are listed under chains A and B.
 var purple = '[145,92,148]';
 var orange = '[232,114,74]';
-var green  = '[92,170,84]';
+var green  = '[124,252,0]';
 
 var defaultViewScript = 'restrict not water; select all; spacefill off; wireframe off; cartoon off; ' +
   'select protein and :a; cartoon on; color ' + purple + '; ' +
@@ -28,12 +28,16 @@ var myInfo1 = {
   j2sPath: 'jsmol/j2s',
   disableJ2SLoadMonitor: true,
   disableInitialConsole: true,
+  // JSmol gives its canvas a tab position ahead of everything else on the page; put it back in order.
+  readyFunction: function () { var c = document.getElementById('myJmol1_canvas2d'); if (c) c.tabIndex = 0; },
   script: 'load "structures/1D66.pdb"; ' + defaultViewScript + ' zoomto 0 {not water} 0; zoom *0.9; save orientation startView;'
 };
 </script>
 </head>
 <body>
-<div class="viewer">
+<main>
+<h1 class="sr-only">Sak5 DNA-binding domain bound to DNA</h1>
+<div class="viewer" role="group" aria-label="3D structure viewer" aria-describedby="description">
 <script>
 var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
 </script>
@@ -42,5 +46,8 @@ var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
 <div class="buttons">
 <button type="button" onclick="Jmol.script(myJmol1, defaultViewScript + ' restore orientation startView 0.5;');">Return to default view</button>
 </div>
+<p id="description" class="sr-only">Two Sak5 DNA-binding domains, drawn as purple and orange ribbons, bound to double-stranded DNA drawn as sticks with white carbons. Each domain holds two Cd²⁺ ions, drawn as green spheres.</p>
+<p class="note">This viewer needs a mouse or touch screen. <a href="Sak5_molstar.html">Open the version that also works from the keyboard.</a></p>
+</main>
 </body>
 </html>

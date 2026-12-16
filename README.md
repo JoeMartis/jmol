@@ -101,3 +101,34 @@ JSmol is part of [Jmol](https://jmol.sourceforge.net/), distributed under the LG
 Do not name a script variable `defaultView` (or anything else that is a property of `document`).
 Inside an `onclick="..."` attribute the browser looks names up on the page's `document` first,
 so `defaultView` there means the browser window, not your script, and the button does nothing.
+
+## Accessibility
+
+What the pages do:
+
+- **Keyboard.** Every button and checkbox is reachable with Tab. On the Mol* pages the 3D view itself
+  takes focus: arrow keys rotate, `+` and `-` zoom, Home returns to the starting view, and the
+  number keys switch views.
+- **Screen readers.** Each view has a caption that says in words what is drawn (the text alternative
+  to the picture); it is announced when the view changes. Pages have a language, a heading and
+  landmarks, and the scan with axe-core (WCAG 2.1 A and AA rules) reports no violations.
+- **Color.** The structure colors are the course's own, which the problem text refers to, and some
+  pairs are hard to tell apart with color-vision deficiency. So color is never the only cue: the
+  legend names each color, and the readout names what a chain is ("chain B (Sak5 domain 2)").
+- **Motion.** Camera moves are instant when the system asks for reduced motion. Spin and the tour
+  only run when switched on, and can be switched off.
+- **Touch.** A tap identifies an atom, and controls are finger-sized.
+
+What they do not do:
+
+- Identifying a single atom and measuring a distance need a pointer (mouse or touch). There is no
+  keyboard way to pick an atom.
+- The JSmol pages cannot be rotated from the keyboard. Each links to its Mol* version.
+- A caption describes a view; it cannot convey everything a sighted student can find by exploring.
+  If a question depends on something only visible in the 3D view, give the answer path in text too.
+
+When embedding a viewer, give the iframe a `title`, which screen readers announce:
+
+```html
+<iframe src="https://joemartis.github.io/jmol/Sak5_molstar.html" title="3D structure of the Sak5 DNA-binding domain bound to DNA" width="817" height="700"></iframe>
+```

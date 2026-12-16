@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Mos1 transposase and DNA (PDB 4U7B)</title>
+<title>Mos1 transposase bound to DNA</title>
 <link rel="stylesheet" href="viewer.css">
 <script src="jsmol/JSmol.min.js"></script>
 <script>
@@ -16,13 +16,17 @@ var myInfo1 = {
   j2sPath: 'jsmol/j2s',
   disableJ2SLoadMonitor: true,
   disableInitialConsole: true,
+  // JSmol gives its canvas a tab position ahead of everything else on the page; put it back in order.
+  readyFunction: function () { var c = document.getElementById('myJmol1_canvas2d'); if (c) c.tabIndex = 0; },
   // Chains G, H and I are loaded but never drawn, so frame the view on A-F only.
   script: 'load "structures/4U7B.pdb"; ' + defaultViewScript + ' zoomto 0 {:a or :b or :c or :d or :e or :f} 0; zoom *0.8; save orientation startView;'
 };
 </script>
 </head>
 <body>
-<div class="viewer">
+<main>
+<h1 class="sr-only">Mos1 transposase bound to DNA</h1>
+<div class="viewer" role="group" aria-label="3D structure viewer" aria-describedby="description">
 <script>
 var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
 </script>
@@ -34,5 +38,8 @@ var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
 <button type="button" onclick="Jmol.script(myJmol1, 'restrict :b,:c,:d;');">Hide the second Mos1Mut and DNA</button>
 <button type="button" onclick="Jmol.script(myJmol1, defaultViewScript + ' restore orientation startView 0.5;');">Return to default view</button>
 </div>
+<p id="description" class="sr-only">Two Mos1 transposase molecules, drawn as orange and blue ribbons, bound to DNA drawn as gold and teal ribbons. Six nucleotides at the end of one gold strand are drawn as sticks. The buttons highlight groups of amino acids as sticks.</p>
+<p class="note">This viewer needs a mouse or touch screen. <a href="Quiz6_4U7B_molstar.html">Open the version that also works from the keyboard.</a></p>
+</main>
 </body>
 </html>

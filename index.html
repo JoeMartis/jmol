@@ -17,10 +17,12 @@
 </style>
 </head>
 <body>
+<main>
 <h1>Molecule viewers</h1>
 <p>Interactive 3D structure pages for embedding in course problems. Each one goes in a problem with an
 <code>&lt;iframe&gt;</code>:</p>
-<pre>&lt;iframe src="https://joemartis.github.io/jmol/<i>page name</i>" width="817" height="700"&gt;&lt;/iframe&gt;</pre>
+<pre tabindex="0">&lt;iframe src="https://joemartis.github.io/jmol/<i>page name</i>" title="<i>what the viewer shows</i>" width="817" height="700"&gt;&lt;/iframe&gt;</pre>
+<p class="note">Give each iframe a <code>title</code>: screen readers announce it when a student reaches the viewer.</p>
 
 <h2>Mol* viewers</h2>
 <p>Drawn with the graphics card, so large structures rotate smoothly. Each has the original page's colors
@@ -51,5 +53,6 @@ WebGL and offer the matching JSmol page where it is missing.</p>
   <tr><td><a href="Quiz6_Jsmol_4U7B.html">Quiz6_Jsmol_4U7B.html</a></td><td>PDB 4U7B</td></tr>
 </table>
 <p class="note">See the README in the repository for how the pages are built.</p>
+</main>
 </body>
 </html>

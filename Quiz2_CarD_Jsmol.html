@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CarD</title>
+<title>CarD bound to RNA polymerase and DNA</title>
 <link rel="stylesheet" href="viewer.css">
 <script src="jsmol/JSmol.min.js"></script>
 <script>
@@ -16,6 +16,8 @@ var myInfo1 = {
   j2sPath: 'jsmol/j2s',
   disableJ2SLoadMonitor: true,
   disableInitialConsole: true,
+  // JSmol gives its canvas a tab position ahead of everything else on the page; put it back in order.
+  readyFunction: function () { var c = document.getElementById('myJmol1_canvas2d'); if (c) c.tabIndex = 0; },
   // The session's surface has about 420,000 triangles. platformSpeed 5 draws it as dots only
   // while the view is being dragged and in full again when it stops; the model is unchanged.
   script: 'load "structures/full_align_patchhighlight_colors.pse"; set platformSpeed 5;'
@@ -23,10 +25,15 @@ var myInfo1 = {
 </script>
 </head>
 <body>
-<div class="viewer">
+<main>
+<h1 class="sr-only">CarD bound to RNA polymerase and DNA</h1>
+<div class="viewer" role="group" aria-label="3D structure viewer" aria-describedby="description">
 <script>
 var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
 </script>
 </div>
+<p id="description" class="sr-only">CarD, drawn as a cyan ribbon, bound to RNA polymerase, drawn as a surface with one color per chain, and to DNA, drawn as sticks in magenta, green, pale green and white. One CarD residue is drawn as spheres and five as sticks.</p>
+<p class="note">This viewer needs a mouse or touch screen. <a href="Quiz2_CarD_molstar.html">Open the version that also works from the keyboard.</a></p>
+</main>
 </body>
 </html>

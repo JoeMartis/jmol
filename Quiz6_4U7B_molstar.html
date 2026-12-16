@@ -23,6 +23,7 @@
     fallback: 'Quiz6_Jsmol_4U7B.html',
     legend: [{ color: BLUE, label: 'Transposase (chain B)' }, { color: ORANGE, label: 'Transposase (chain A)' },
              { color: GOLD, label: 'DNA (chains D, F)' }, { color: TEAL, label: 'DNA (chains C, E)' }],
+    chains: { A: 'Mos1 transposase', B: 'Mos1 transposase', C: 'DNA', D: 'DNA', E: 'DNA', F: 'DNA' },
     parts: [
       { select: range('A', 4, 345), as: 'cartoon', color: ORANGE, unless: 'only' },
       { select: range('B', 4, 345), as: 'cartoon', color: BLUE },
@@ -40,7 +41,8 @@
     toggles: [{ key: 'triad', label: 'Highlight the catalytic triad' },
               { key: 't57', label: 'Highlight the amino acids surrounding T57' },
               { key: 'only', label: 'Hide the second Mos1Mut and DNA' }],
-    scenes: [{ key: 'all', label: 'Default view' }],
+    scenes: [{ key: 'all', label: 'Default view',
+               caption: 'Two Mos1 transposase molecules, drawn as orange and blue ribbons, bound to DNA drawn as gold and teal ribbons. Six nucleotides at the end of one gold strand are drawn as sticks.' }],
     cameras: [{ label: 'Starting viewpoint',
                 camera: { direction: [0, 0, -1], up: [0, 1, 0], focus: ['A', 'B', 'C', 'D', 'E', 'F'].map(chain) } }],
     camera: { direction: [0, 0, -1], up: [0, 1, 0], focus: ['A', 'B', 'C', 'D', 'E', 'F'].map(chain) }

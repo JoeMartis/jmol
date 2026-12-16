@@ -7,9 +7,10 @@
 // window.MOLVIEW = {
 //   title:    heading shown in the sidebar
 //   pdb:      path of the structure file, or a list of paths when the molecules come as several files
-//   names:    with several files, what to call each one in the hover readout
 //   fallback: JSmol page to offer when WebGL is not available
 //   legend:   [{ color, label, round }]
+//   chains:   { A: 'what chain A is' }; added to the hover readout, so parts can be told apart
+//             without relying on color. With several files, a list with one such object per file
 //   parts:    what to draw. Each part is
 //               { select, as: 'cartoon' | 'sticks' | 'spheres' | 'surface' | 'label', color,
 //                 in: 1,                         which file it is in, when there are several (default 0)
@@ -17,7 +18,8 @@
 //                 colors: [[selector, color]],   recolor parts of it
 //                 opacity, size, text,           text is for as: 'label'
 //                 scenes: ['key'], if: 'toggle', unless: 'toggle' }   when to draw it
-//   scenes:   [{ key, label, caption, camera }]  alternative displays; one is always active
+//   scenes:   [{ key, label, caption, camera }]  alternative displays; one is always active. The
+//             caption says in words what the scene shows: it is the text alternative to the picture
 //   cameras:  [{ label, camera }]                viewpoints that leave the display alone
 //   toggles:  [{ key, label }]                   checkboxes used by parts' if / unless
 //   camera:   starting camera when the first scene has none
@@ -76,13 +78,17 @@
         '</div>' +
       '</aside>' +
       '<main id="stage">' +
-        '<div id="app"></div>' +
+        '<div id="app" role="application" tabindex="0" aria-describedby="description caption keys"></div>' +
+        '<p id="description" class="sr-only"></p>' +
+        '<p id="keys" class="sr-only">Keyboard: arrow keys rotate the structure, plus and minus zoom, Home returns to the starting view.</p>' +
         '<div id="loading" role="status">Loading structure…</div>' +
-        '<footer id="status"><p id="caption"></p><p id="readout" aria-live="polite"></p>' +
+        '<footer id="status"><p id="caption" aria-live="polite"></p><p id="readout" aria-live="polite"></p>' +
           '<p id="measurement" aria-live="polite"></p></footer>' +
       '</main>';
     document.querySelector('#title h1').textContent = config.title;
     $('app').setAttribute('aria-label', 'Interactive 3D structure: ' + config.title);
+    $('description').textContent = 'Use the buttons and checkboxes before this view to change what is shown. ' +
+      'The caption after it describes the current view in words.';
   }
 
   // ---- scene description -----------------------------------------------------------------------
@@ -142,7 +148,9 @@
     firstPick = null;
     if (measuring) $('readout').textContent = 'Measure: click the first atom.';
     $('measurement').textContent = '';   // loading a scene removes the drawn measurements
-    $('caption').textContent = scene.caption || '';
+    // The caption is the text alternative to the picture, so it also lists the options switched on.
+    var on = (config.toggles || []).filter(function (t) { return state.toggles[t.key]; }).map(function (t) { return t.label; });
+    $('caption').textContent = (scene.caption || '') + (on.length ? ' Also switched on: ' + on.join('; ') + '.' : '');
     Array.prototype.forEach.call(document.querySelectorAll('#scenes button'), function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.scene === scene.key));
     });
@@ -205,9 +213,12 @@
     if (!location) return null;
     var text = props.atom.auth_comp_id(location) + ' ' + props.residue.auth_seq_id(location) +
       ', chain ' + props.chain.auth_asym_id(location);
-    // With several files two molecules can share a chain letter, so say which molecule this is.
+    // Say what the chain is, so parts can be told apart without relying on color. With several
+    // files two molecules can share a chain letter, so the names are then listed per file.
     var file = files.indexOf(location.unit.model.entryId);
-    if (config.names && config.names[file]) text = config.names[file] + ': ' + text;
+    var names = Array.isArray(config.chains) ? config.chains[file] : config.chains;
+    var chainName = names && names[props.chain.auth_asym_id(location)];
+    if (chainName) text += ' (' + chainName + ')';
     if (SE.Loci.size(loci) === 1) {
       text += ', atom ' + props.atom.auth_atom_id(location) + ' (' + props.atom.type_symbol(location) + ')';
     }
@@ -311,8 +322,8 @@
       config.scenes.forEach(function (scene) {
         var go = function () { setTour(false); setScene(scene.key); };
         shortcuts.push(go);
-        var button = element('button', { type: 'button', 'data-scene': scene.key },
-          '<kbd>' + shortcuts.length + '</kbd>' + scene.label);
+        var button = element('button', { type: 'button', 'data-scene': scene.key, 'aria-keyshortcuts': String(shortcuts.length) },
+          '<kbd aria-hidden="true">' + shortcuts.length + '</kbd>' + scene.label);
         button.addEventListener('click', go);
         $('scenes').appendChild(button);
       });
@@ -320,7 +331,8 @@
     (config.cameras || []).forEach(function (item) {
       var go = function () { setTour(false); render(item.camera); };
       shortcuts.push(go);
-      var button = element('button', { type: 'button' }, '<kbd>' + shortcuts.length + '</kbd>' + item.label);
+      var button = element('button', { type: 'button', 'aria-keyshortcuts': String(shortcuts.length) },
+        '<kbd aria-hidden="true">' + shortcuts.length + '</kbd>' + item.label);
       button.addEventListener('click', go);
       $('cameras').appendChild(button);
     });
@@ -340,6 +352,7 @@
     $('btn-tour').addEventListener('click', function () { setTour($('btn-tour').getAttribute('aria-pressed') !== 'true'); });
     if (tourStops().length < 2) $('btn-tour').hidden = true;
     $('readout').textContent = HINT;
+    $('app').addEventListener('keydown', onViewKey);
 
     document.addEventListener('keydown', function (e) {
       var typing = e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox');
@@ -347,6 +360,37 @@
       var n = parseInt(e.key, 10);
       if (n >= 1 && n <= shortcuts.length) shortcuts[n - 1]();
     });
+  }
+
+  // ---- keyboard control of the 3D view ----------------------------------------------------------
+
+  function rotated(v, axis, angle) {   // Rodrigues' rotation of v about a unit axis
+    var c = Math.cos(angle), s = Math.sin(angle), d = (axis[0] * v[0] + axis[1] * v[1] + axis[2] * v[2]) * (1 - c);
+    return [v[0] * c + (axis[1] * v[2] - axis[2] * v[1]) * s + axis[0] * d,
+            v[1] * c + (axis[2] * v[0] - axis[0] * v[2]) * s + axis[1] * d,
+            v[2] * c + (axis[0] * v[1] - axis[1] * v[0]) * s + axis[2] * d];
+  }
+
+  function unit(v) { var n = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; }
+
+  // Arrow keys turn the structure about the camera's pivot, + and - zoom, Home goes back to the start.
+  function onViewKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var camera = plugin.canvas3d.camera, st = camera.state, t = st.target;
+    var back = [st.position[0] - t[0], st.position[1] - t[1], st.position[2] - t[2]];   // pivot -> camera
+    var up = unit(st.up), side = unit([up[1] * back[2] - up[2] * back[1], up[2] * back[0] - up[0] * back[2], up[0] * back[1] - up[1] * back[0]]);
+    var step = Math.PI / 12, next = null;
+    if (e.key === 'ArrowLeft') next = { back: rotated(back, up, -step), up: up };
+    else if (e.key === 'ArrowRight') next = { back: rotated(back, up, step), up: up };
+    else if (e.key === 'ArrowUp') next = { back: rotated(back, side, -step), up: rotated(up, side, -step) };
+    else if (e.key === 'ArrowDown') next = { back: rotated(back, side, step), up: rotated(up, side, step) };
+    else if (e.key === '+' || e.key === '=') next = { back: [back[0] * 0.85, back[1] * 0.85, back[2] * 0.85], up: up };
+    else if (e.key === '-' || e.key === '_') next = { back: [back[0] / 0.85, back[1] / 0.85, back[2] / 0.85], up: up };
+    else if (e.key === 'Home') { e.preventDefault(); render(currentScene().camera || config.camera); return; }
+    if (!next) return;
+    e.preventDefault();
+    camera.setState({ position: [t[0] + next.back[0], t[1] + next.back[1], t[2] + next.back[2]], up: next.up }, reducedMotion ? 0 : 120);
+    plugin.canvas3d.requestDraw();
   }
 
   function fail(error) {

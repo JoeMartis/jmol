@@ -8,6 +8,10 @@ body { display: flex; }
   background: #121722; border-right: 1px solid rgba(255, 255, 255, 0.10); }
 #stage { flex: 1 1 auto; position: relative; min-width: 0; }
 #app { position: absolute; inset: 0; }
+/* The canvas covers an outline on #app itself, so the focus ring is drawn on top of it. */
+#app:focus-visible::after { content: ''; position: absolute; inset: 0; z-index: 5; border: 3px solid #8ab4ff; pointer-events: none; }
+/* Text for screen readers only. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Mol*'s own overlays are replaced by the sidebar and the status bar. */
 .msp-highlight-info, .msp-viewport-controls, .msp-state-snapshot-viewport-controls,
 .msp-snapshot-description-wrapper { display: none !important; }
@@ -24,11 +28,11 @@ body { display: flex; }
 #options label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
 
 button { font: inherit; color: inherit; cursor: pointer; text-align: left;
-  background: #1a2130; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; padding: 7px 10px; }
+  background: #1a2130; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 8px; padding: 7px 10px; }
 button:hover { background: #28324a; }
 button:focus-visible, input:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
-button[aria-pressed="true"] { background: #2b5cc4; border-color: #8ab4ff; }
-#scenes button kbd, #cameras button kbd { opacity: .6; font: inherit; margin-right: 7px; }
+button[aria-pressed="true"] { background: #2450ad; border-color: #8ab4ff; }
+#scenes button kbd, #cameras button kbd { opacity: .85; font: inherit; margin-right: 7px; }
 
 #status { position: absolute; z-index: 10; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px;
   background: rgba(13, 17, 26, 0.80); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 10px;

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>RNA polymerase holoenzyme (PDB 4G7O)</title>
+<title>RNA polymerase holoenzyme with DNA and RNA</title>
 <link rel="stylesheet" href="viewer.css">
 <script src="jsmol/JSmol.min.js"></script>
 <script>
@@ -30,12 +30,16 @@ var myInfo1 = {
   j2sPath: 'jsmol/j2s',
   disableJ2SLoadMonitor: true,
   disableInitialConsole: true,
+  // JSmol gives its canvas a tab position ahead of everything else on the page; put it back in order.
+  readyFunction: function () { var c = document.getElementById('myJmol1_canvas2d'); if (c) c.tabIndex = 0; },
   script: 'load "structures/4G7O.pdb"; restrict not water; restrict :a,:b,:c,:e,:f,:g,:h,:i; select :a,:b,:c,:e,:f,:g,:h,:i; center selected; spacefill off; wireframe off; ' + surface + sigmaDnaRna
 };
 </script>
 </head>
 <body>
-<div class="viewer">
+<main>
+<h1 class="sr-only">RNA polymerase holoenzyme with DNA and RNA</h1>
+<div class="viewer" role="group" aria-label="3D structure viewer" aria-describedby="description">
 <script>
 var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
 </script>
@@ -52,5 +56,8 @@ var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
 <button type="button" onclick="Jmol.script(myJmol1, 'moveto 1.0 { 478 483 734 135.91} 266.0 -22.25 -20.88 {97.772 29.992498 49.843} 141.98314;');">Move to View 4</button>
 <button type="button" onclick="Jmol.script(myJmol1, 'moveto 1.0 { 99 856 -507 86.34} 266.0 -4.7 -28.64 {97.772 29.992498 49.843} 141.98314;');">Move to View 5</button>
 </div>
+<p id="description" class="sr-only">RNA polymerase drawn as a teal surface, with sigma as a blue ribbon, two DNA strands as gold and white sticks, and RNA as red sticks. The buttons hide or show the polymerase and the other molecules.</p>
+<p class="note">This viewer needs a mouse or touch screen. <a href="Quiz1_4G7O_molstar.html">Open the version that also works from the keyboard.</a></p>
+</main>
 </body>
 </html>

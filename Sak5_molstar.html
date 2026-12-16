@@ -15,7 +15,7 @@
 //   dna:   protein residues with an atom within 3.5 A of the DNA
 //   dimer: residues with an atom within 4.0 A of the other protein chain
 (function () {
-  var PURPLE = '#915C94', ORANGE = '#E8724A', WHITE = '#FFFFFF', GREEN = '#5CAA54';
+  var PURPLE = '#915C94', ORANGE = '#E8724A', WHITE = '#FFFFFF', GREEN = '#7CFC00';
   var COLOR = { A: PURPLE, B: ORANGE };
   var NEAR = {
     metal: { A: [11, 14, 21, 28, 31, 38], B: [11, 14, 21, 28, 31, 38] },
@@ -62,12 +62,13 @@
     fallback: 'Quiz5_Sak5Gal4_1D66.html',
     legend: [{ color: PURPLE, label: 'Sak5 domain 1' }, { color: ORANGE, label: 'Sak5 domain 2' },
              { color: WHITE, label: 'DNA' }, { color: GREEN, label: 'Cd<sup>2+</sup>', round: true }],
+    chains: { A: 'Sak5 domain 1', B: 'Sak5 domain 2', D: 'DNA', E: 'DNA' },
     parts: parts,
     toggles: [{ key: 'surface', label: 'Protein surface' }, { key: 'labels', label: 'Residue labels' },
               { key: 'ribbon', label: 'DNA as ribbon' }],
     scenes: [
       { key: 'overview', label: 'Whole complex', camera: look(PROTEIN.concat(DNA)),
-        caption: 'Two Sak5 DNA-binding domains (purple and orange) bound to double-stranded DNA, with four Cd²⁺ ions (green).' },
+        caption: 'Two Sak5 DNA-binding domains, drawn as purple and orange ribbons, bound to double-stranded DNA drawn as sticks with white carbons. Each domain holds two Cd²⁺ ions, drawn as green spheres.' },
       { key: 'metal1', label: 'Metal site, domain 1', camera: look(residues('A', NEAR.metal.A), 15),
         caption: 'The two Cd²⁺ ions in the purple domain. Side chains with an atom within 3.2 Å of an ion are drawn as sticks.' },
       { key: 'metal2', label: 'Metal site, domain 2', camera: look(residues('B', NEAR.metal.B), 15),

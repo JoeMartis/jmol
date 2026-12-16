@@ -33,6 +33,8 @@
     fallback: 'Quiz1_Jsmol_4G70.html',
     legend: [{ color: TEAL, label: 'RNA polymerase' }, { color: BLUE, label: 'Sigma' },
              { color: GOLD, label: 'DNA (chain G)' }, { color: WHITE, label: 'DNA (chain H)' }, { color: RED, label: 'RNA' }],
+    chains: { A: 'RNA polymerase', B: 'RNA polymerase', C: 'RNA polymerase', D: 'RNA polymerase', E: 'RNA polymerase',
+              F: 'sigma', G: 'DNA', H: 'DNA', I: 'RNA' },
     parts: [
       { select: CORE, as: 'surface', surface: 'gaussian', color: TEAL, scenes: ['all', 'core'] },
       { select: SIGMA, as: 'cartoon', color: BLUE, colors: [[range('F', 320, 340), PURPLE]], scenes: REST },
@@ -47,9 +49,12 @@
       { select: RNA, as: 'sticks', color: RED, elements: true, scenes: REST }
     ],
     scenes: [
-      { key: 'all', label: 'Show everything' },
-      { key: 'small', label: 'Show only sigma, DNA, and RNA' },
-      { key: 'core', label: 'Show RNA polymerase without sigma, DNA, and RNA' }
+      { key: 'all', label: 'Show everything',
+        caption: 'RNA polymerase drawn as a teal surface, with sigma as a blue ribbon, two DNA strands as gold and white sticks, and RNA as red sticks.' },
+      { key: 'small', label: 'Show only sigma, DNA, and RNA',
+        caption: 'Sigma drawn as a blue ribbon with one stretch in purple and four residues as spheres, two DNA strands as gold and white sticks, and RNA as red sticks. RNA polymerase is hidden.' },
+      { key: 'core', label: 'Show RNA polymerase without sigma, DNA, and RNA',
+        caption: 'RNA polymerase alone, drawn as a teal surface. Sigma, DNA and RNA are hidden.' }
     ],
     cameras: VIEWS,
     camera: { direction: [0, 0, -1], up: [0, 1, 0], focus: CORE.concat([SIGMA, DNA1, DNA2, RNA]) }
