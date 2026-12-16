@@ -107,7 +107,7 @@ so `defaultView` there means the browser window, not your script, and the button
 What the pages do:
 
 - **Keyboard.** Every button and checkbox is reachable with Tab. On the Mol* pages the 3D view itself
-  takes focus: arrow keys rotate, `+` and `-` zoom, Home returns to the starting view, and the
+  takes focus: arrow keys rotate, `+` and `-` zoom, Home or R returns to the starting view, and the
   number keys switch views.
 - **Screen readers.** Each view has a caption that says in words what is drawn (the text alternative
   to the picture); it is announced when the view changes. Pages have a language, a heading and

@@ -4,8 +4,22 @@ body {
   font-family: sans-serif;
 }
 .viewer {
+  position: relative;
   width: 800px;
   height: 600px;
+}
+/* Sits over the black viewer until the structure has loaded. */
+#loading {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 16px;
+  pointer-events: none;
 }
 .buttons {
   margin-top: 8px;

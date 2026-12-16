@@ -28,8 +28,16 @@ var myInfo1 = {
 <main>
 <h1 class="sr-only">CarD bound to RNA polymerase and DNA</h1>
 <div class="viewer" role="group" aria-label="3D structure viewer" aria-describedby="description">
+<p id="loading" role="status">Loading structure…</p>
 <script>
 var myJmol1 = Jmol.getApplet("myJmol1", myInfo1);
+// Take the loading message away once the structure is in, or say so if it could not be loaded.
+var loadingTimer = setInterval(function () {
+  var atoms = 0, error = '';
+  try { atoms = Jmol.evaluateVar(myJmol1, '{*}.size'); error = Jmol.evaluateVar(myJmol1, '_errorMessage'); } catch (e) {}
+  if (atoms > 0) { clearInterval(loadingTimer); document.getElementById('loading').remove(); }
+  else if (error) { clearInterval(loadingTimer); document.getElementById('loading').textContent = 'The structure could not be loaded. Reload the page to try again.'; }
+}, 500);
 </script>
 </div>
 <p id="description" class="sr-only">CarD, drawn as a cyan ribbon, bound to RNA polymerase, drawn as a surface with one color per chain, and to DNA, drawn as sticks in magenta, green, pale green and white. One CarD residue is drawn as spheres and five as sticks.</p>

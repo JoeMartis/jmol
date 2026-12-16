@@ -80,7 +80,7 @@
       '<main id="stage">' +
         '<div id="app" role="application" tabindex="0" aria-describedby="description caption keys"></div>' +
         '<p id="description" class="sr-only"></p>' +
-        '<p id="keys" class="sr-only">Keyboard: arrow keys rotate the structure, plus and minus zoom, Home returns to the starting view.</p>' +
+        '<p id="keys" class="sr-only">Keyboard: arrow keys rotate the structure, plus and minus zoom, Home or R returns to the starting view.</p>' +
         '<div id="loading" role="status">Loading structure…</div>' +
         '<footer id="status"><p id="caption" aria-live="polite"></p><p id="readout" aria-live="polite"></p>' +
           '<p id="measurement" aria-live="polite"></p></footer>' +
@@ -142,15 +142,22 @@
     return config.scenes.filter(function (s) { return s.key === state.scene; })[0];
   }
 
+  // The caption is the text alternative to the picture, so it also lists the options switched on
+  // and, during the tour, the viewpoint being shown.
+  function showCaption(viewpoint) {
+    var on = (config.toggles || []).filter(function (t) { return state.toggles[t.key]; }).map(function (t) { return t.label; });
+    $('caption').textContent = [currentScene().caption || '',
+      on.length ? 'Also switched on: ' + on.join('; ') + '.' : '',
+      viewpoint ? 'Viewpoint: ' + viewpoint + '.' : ''].filter(Boolean).join(' ');
+  }
+
   // With no camera the student's own orientation is kept.
   function render(camera) {
     var scene = currentScene();
     firstPick = null;
     if (measuring) $('readout').textContent = 'Measure: click the first atom.';
     $('measurement').textContent = '';   // loading a scene removes the drawn measurements
-    // The caption is the text alternative to the picture, so it also lists the options switched on.
-    var on = (config.toggles || []).filter(function (t) { return state.toggles[t.key]; }).map(function (t) { return t.label; });
-    $('caption').textContent = (scene.caption || '') + (on.length ? ' Also switched on: ' + on.join('; ') + '.' : '');
+    showCaption();
     Array.prototype.forEach.call(document.querySelectorAll('#scenes button'), function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.scene === scene.key));
     });
@@ -299,7 +306,7 @@
       return function () { setScene(s.key); };
     });
     (config.cameras || []).forEach(function (c) {
-      stops.push(function () { render(c.camera); $('caption').textContent = c.label; });
+      stops.push(function () { render(c.camera); showCaption(c.label); });
     });
     return stops;
   }
@@ -308,7 +315,7 @@
     $('btn-tour').setAttribute('aria-pressed', String(on));
     $('btn-tour').textContent = on ? 'Stop tour' : 'Play tour';
     clearInterval(tourTimer);
-    if (!on) { $('caption').textContent = currentScene().caption || ''; return; }
+    if (!on) { showCaption(); return; }
     var stops = tourStops(), index = 0;
     stops[0]();
     tourTimer = setInterval(function () { index = (index + 1) % stops.length; stops[index](); }, 7000);
@@ -348,7 +355,7 @@
 
     $('btn-measure').addEventListener('click', function () { setMeasuring(!measuring); });
     // Reloading the current scene is the simplest way to drop the measurements; the camera stays put.
-    $('btn-clear').addEventListener('click', function () { render(null).then(function () { setMeasuring(measuring); }); });
+    $('btn-clear').addEventListener('click', function () { render(null).then(function () { setMeasuring(measuring); }, function () {}); });
     $('btn-tour').addEventListener('click', function () { setTour($('btn-tour').getAttribute('aria-pressed') !== 'true'); });
     if (tourStops().length < 2) $('btn-tour').hidden = true;
     $('readout').textContent = HINT;
@@ -373,22 +380,27 @@
 
   function unit(v) { var n = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; }
 
-  // Arrow keys turn the structure about the camera's pivot, + and - zoom, Home goes back to the start.
+  // Arrow keys turn the structure about the camera's pivot, + and - zoom, Home or R goes back to the start.
   function onViewKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var camera = plugin.canvas3d.camera, st = camera.state, t = st.target;
     var back = [st.position[0] - t[0], st.position[1] - t[1], st.position[2] - t[2]];   // pivot -> camera
     var up = unit(st.up), side = unit([up[1] * back[2] - up[2] * back[1], up[2] * back[0] - up[0] * back[2], up[0] * back[1] - up[1] * back[0]]);
     var step = Math.PI / 12, next = null;
-    if (e.key === 'ArrowLeft') next = { back: rotated(back, up, -step), up: up };
-    else if (e.key === 'ArrowRight') next = { back: rotated(back, up, step), up: up };
-    else if (e.key === 'ArrowUp') next = { back: rotated(back, side, -step), up: rotated(up, side, -step) };
-    else if (e.key === 'ArrowDown') next = { back: rotated(back, side, step), up: rotated(up, side, step) };
+    // To turn the structure right, as dragging right does, the camera swings left; likewise up/down.
+    if (e.key === 'ArrowLeft') next = { back: rotated(back, up, step), up: up };
+    else if (e.key === 'ArrowRight') next = { back: rotated(back, up, -step), up: up };
+    else if (e.key === 'ArrowUp') next = { back: rotated(back, side, step), up: rotated(up, side, step) };
+    else if (e.key === 'ArrowDown') next = { back: rotated(back, side, -step), up: rotated(up, side, -step) };
     else if (e.key === '+' || e.key === '=') next = { back: [back[0] * 0.85, back[1] * 0.85, back[2] * 0.85], up: up };
     else if (e.key === '-' || e.key === '_') next = { back: [back[0] / 0.85, back[1] / 0.85, back[2] / 0.85], up: up };
-    else if (e.key === 'Home') { e.preventDefault(); render(currentScene().camera || config.camera); return; }
+    else if (e.key === 'Home' || e.key === 'r' || e.key === 'R') { e.preventDefault(); render(currentScene().camera || config.camera); return; }
     if (!next) return;
     e.preventDefault();
+    // Zoom stops before the camera reaches the pivot, and before the structure shrinks to a dot.
+    var distance = Math.sqrt(next.back[0] * next.back[0] + next.back[1] * next.back[1] + next.back[2] * next.back[2]);
+    var far = 6 * (plugin.canvas3d.boundingSphere.radius || 50);
+    if (distance < 8 || distance > far) return;
     camera.setState({ position: [t[0] + next.back[0], t[1] + next.back[1], t[2] + next.back[2]], up: next.up }, reducedMotion ? 0 : 120);
     plugin.canvas3d.requestDraw();
   }
@@ -404,6 +416,10 @@
   // ---- start up --------------------------------------------------------------------------------
 
   buildPage();
+  if (!window.molstar) {   // molstar/molstar.js did not download
+    fail(new Error('The Mol* library did not load.'));
+    return;
+  }
   window.molstar.Viewer.create('app', {
     layoutIsExpanded: false, layoutShowControls: false, layoutShowRemoteState: false,
     layoutShowSequence: false, layoutShowLog: false, layoutShowLeftPanel: false,
