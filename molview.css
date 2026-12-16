@@ -57,3 +57,10 @@ button[aria-pressed="true"] { background: #2b5cc4; border-color: #8ab4ff; }
   #scenes, #cameras, #tools, #options { flex-direction: row; flex-wrap: wrap; }
   button { padding: 5px 8px; }
 }
+
+/* Finger-sized targets on touch screens. */
+@media (pointer: coarse) {
+  #options label { min-height: 36px; }
+  #options input { width: 20px; height: 20px; }
+  button { min-height: 38px; }
+}

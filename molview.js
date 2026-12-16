@@ -33,13 +33,17 @@
   // Jmol's element colors, to match the color key in the course's viewing instructions.
   var ELEMENT = { N: '#3050F8', O: '#FF0D0D', P: '#FF8000', S: '#FFFF30' };
   var REPRESENTATION = { cartoon: 'cartoon', sticks: 'ball_and_stick', spheres: 'spacefill', surface: 'surface' };
-  var HINT = 'Hover over an atom to identify it. Drag to rotate, scroll to zoom, right-drag to move.';
+  // Touch screens have no hover, so there a tap identifies an atom (a click does too, everywhere).
+  var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+  var HINT = touch
+    ? 'Tap an atom to identify it. Drag to rotate, pinch to zoom, drag with two fingers to move.'
+    : 'Hover over an atom to identify it. Drag to rotate, scroll to zoom, right-drag to move.';
 
   var state = { scene: config.scenes[0].key, toggles: {} };
   var viewer, plugin, lib;
   var measuring = false, firstPick = null, tourTimer = null;
   var closeUp = false, widening = false;
-  var pending = Promise.resolve();
+  var pending = Promise.resolve(), spinning = false;
   var files = [].concat(config.pdb).map(function (path) { return new URL(path, window.location.href).href; });
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -136,6 +140,7 @@
   function render(camera) {
     var scene = currentScene();
     firstPick = null;
+    if (measuring) $('readout').textContent = 'Measure: click the first atom.';
     $('measurement').textContent = '';   // loading a scene removes the drawn measurements
     $('caption').textContent = scene.caption || '';
     Array.prototype.forEach.call(document.querySelectorAll('#scenes button'), function (b) {
@@ -149,6 +154,7 @@
       return viewer.loadMvsData(scene3d, 'mvsj', { keepCamera: !camera, doNotReportErrors: true });
     }).then(function () {
       if (!loaded()) throw new Error('The structure file could not be loaded.');
+      if (spinning) setSpin(true);
     });
     var result = pending;
     pending = pending.catch(function (error) {
@@ -208,10 +214,13 @@
     return text;
   }
 
-  function onHover(event) {
-    if (measuring) return;   // the readout line carries the measuring prompts
-    var text = describe(event.current.loci);
+  function identify(loci) {
+    var text = describe(loci);
     if (text) { $('readout').textContent = ''; $('readout').appendChild(element('b')).textContent = text; }
+  }
+
+  function onHover(event) {
+    if (!measuring) identify(event.current.loci);   // while measuring, the readout carries the prompts
   }
 
   // ---- distance measurement --------------------------------------------------------------------
@@ -220,10 +229,29 @@
     return lib.structure.StructureElement.Loci.getBoundary(loci).sphere.center;
   }
 
+  // Clicking a ribbon or a surface gives a whole residue. A distance needs one atom, so use the
+  // residue's backbone atom (CA in a protein, P in a nucleic acid), as JSmol does, and name it.
+  function singleAtom(loci) {
+    var SE = lib.structure.StructureElement, props = lib.structure.StructureProperties;
+    if (!SE.Loci.is(loci) || SE.Loci.isEmpty(loci) || SE.Loci.size(loci) === 1) return loci;
+    var names = [], first = SE.Loci.getFirstLocation(loci);
+    var residue = { auth_asym_id: props.chain.auth_asym_id(first), auth_seq_id: props.residue.auth_seq_id(first) };
+    SE.Loci.forEachLocation(loci, function (location) {
+      if (props.residue.auth_seq_id(location) === residue.auth_seq_id) names.push(props.atom.auth_atom_id(location));
+    });
+    residue.auth_atom_id = names.indexOf('CA') >= 0 ? 'CA' : names.indexOf('P') >= 0 ? 'P' : names[0];
+    var atom = SE.Loci.fromSchema(loci.structure, residue);
+    return SE.Loci.firstElement(SE.Loci.isEmpty(atom) ? loci : atom);
+  }
+
   function onClick(event) {
-    if (!measuring) return;
-    var loci = event.current.loci, text = describe(loci);
-    if (!text) { firstPick = null; $('readout').textContent = 'Measure: click the first atom.'; return; }
+    if (!measuring) { identify(event.current.loci); return; }
+    var loci = singleAtom(event.current.loci), text = describe(loci);
+    if (!text) {   // empty space: cancels, as the course's viewing instructions describe
+      $('readout').textContent = (firstPick ? 'Measurement cancelled. ' : 'Measure: ') + 'Click the first atom.';
+      firstPick = null;
+      return;
+    }
     if (!firstPick) {
       firstPick = { loci: loci, text: text };
       $('readout').textContent = 'Measure: first atom ' + text + '. Now click the second atom.';
@@ -246,7 +274,9 @@
 
   // ---- spin and tour ---------------------------------------------------------------------------
 
+  // Loading a scene switches Mol*'s spin off, so render() calls this again afterwards.
   function setSpin(on) {
+    spinning = on;
     plugin.canvas3d.setProps({ trackball: { animate: on
       ? { name: 'spin', params: { speed: 0.12, axis: [0, -1, 0] } }
       : { name: 'off', params: {} } } });
@@ -312,7 +342,8 @@
     $('readout').textContent = HINT;
 
     document.addEventListener('keydown', function (e) {
-      if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+      var typing = e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox');
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
       var n = parseInt(e.key, 10);
       if (n >= 1 && n <= shortcuts.length) shortcuts[n - 1]();
     });

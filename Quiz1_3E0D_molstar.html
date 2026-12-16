@@ -17,7 +17,8 @@
   var VIEW1 = {direction: [0.679, 0.252, 0.689], up: [-0.479, -0.559, 0.677], target: [47.2, -7.6, 38.7], distance: 81.8};
   var PURPLE = '#915C94', GOLD = '#E3AB24', TEAL = '#6DA4AB', ORANGE = '#E8724A', WHITE = '#FFFFFF', CARBON = '#909090';
   function range(id, first, last) { return { auth_asym_id: id, beg_auth_seq_id: first, end_auth_seq_id: last }; }
-  var SHOWN = [range('A', 5, 1205), range('C', 6, 25), range('D', 3, 21)];
+  // Chain D ends in a modified nucleotide (DOC 21) that JSmol leaves out of the cartoon, so stop at 20.
+  var SHOWN = [range('A', 5, 1205), range('C', 6, 25), range('D', 3, 20)];
 
   window.MOLVIEW = {
     title: 'DNA polymerase III α subunit bound to DNA',
@@ -28,7 +29,7 @@
       { select: range('A', 5, 1205), as: 'cartoon', color: PURPLE,
         colors: [[range('A', 284, 495), GOLD], [range('A', 566, 620), GOLD], [range('A', 496, 565), TEAL],
                  [range('A', 621, 834), ORANGE]] },
-      { select: [range('C', 6, 25), range('D', 3, 21)], as: 'cartoon', color: WHITE },
+      { select: [range('C', 6, 25), range('D', 3, 20)], as: 'cartoon', color: WHITE },
       { select: { auth_asym_id: 'A', auth_seq_id: 671 }, as: 'spheres', color: CARBON, elements: true }
     ],
     scenes: [{ key: 'all', label: 'Default view' }],

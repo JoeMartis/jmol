@@ -38,9 +38,12 @@
       { select: SIGMA, as: 'cartoon', color: BLUE, colors: [[range('F', 320, 340), PURPLE]], scenes: REST },
       { select: range('F', 323, 326), as: 'spheres', color: PURPLE, elements: true, scenes: REST },
       { select: DNA1, as: 'cartoon', color: GOLD, scenes: REST },
-      { select: DNA1, as: 'sticks', color: GOLD, elements: ['N', 'O'], scenes: REST },
+      // As on the original page, the first O5' of each DNA strand takes the strand's color.
+      { select: DNA1, as: 'sticks', color: GOLD, elements: ['N', 'O'], scenes: REST,
+        colors: [[{ auth_asym_id: 'G', auth_seq_id: 4, auth_atom_id: "O5'" }, GOLD]] },
       { select: DNA2, as: 'cartoon', color: WHITE, scenes: REST },
-      { select: DNA2, as: 'sticks', color: WHITE, elements: ['N', 'O'], scenes: REST },
+      { select: DNA2, as: 'sticks', color: WHITE, elements: ['N', 'O'], scenes: REST,
+        colors: [[{ auth_asym_id: 'H', auth_seq_id: 1, auth_atom_id: "O5'" }, WHITE]] },
       { select: RNA, as: 'sticks', color: RED, elements: true, scenes: REST }
     ],
     scenes: [
