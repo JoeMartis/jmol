@@ -17,6 +17,7 @@
 //                 elements: true | ['N', 'O'],   color those elements by element instead
 //                 colors: [[selector, color]],   recolor parts of it
 //                 opacity, size, text,           text is for as: 'label'
+//                 as: 'mesh', file: 'x.ply',     instead of select: draw a ready-made surface
 //                 scenes: ['key'], if: 'toggle', unless: 'toggle' }   when to draw it
 //   scenes:   [{ key, label, caption, camera }]  alternative displays; one is always active. The
 //             caption says in words what the scene shows: it is the text alternative to the picture
@@ -25,7 +26,8 @@
 //   camera:   starting camera when the first scene has none
 // }
 // A camera is { direction, up, focus: selector, radius }  (frame those atoms; add in: 1 for another file)
-//          or { direction, up, target: [x, y, z], distance }  (an exact viewpoint).
+//          or { position, target, up, fov }  (an exact viewpoint: where the eye is, what it looks at,
+//             and the vertical lens angle in degrees of a 4:3 picture).
 
 (function () {
   'use strict';
@@ -103,7 +105,11 @@
     return true;
   }
 
-  function draw(structures, part) {
+  function draw(builder, structures, part) {
+    if (part.as === 'mesh') {   // a ready-made surface, drawn exactly as it is in its file
+      builder.download({ url: new URL(part.file, window.location.href).href }).parse({ format: 'ply' }).shape({}).color({ color: part.color });
+      return;
+    }
     var component = structures[part.in || 0].component({ selector: part.select });
     if (part.as === 'label') { component.label({ text: part.text }); return; }
     var parameters = { type: REPRESENTATION[part.as] };
@@ -120,11 +126,21 @@
     if (part.opacity !== undefined) representation.opacity({ opacity: part.opacity });
   }
 
+  // JSmol's lens is far longer than Mol*'s, so depth looks flatter; use JSmol's to keep the same
+  // proportions. Those angles are for a 4:3 picture: in a narrower frame, open the lens just enough
+  // to still show everything the original picture showed.
+  var LENS = 12.26;
+  function lens(camera) {
+    var app = $('app'), widen = Math.max(1, (4 / 3) * app.clientHeight / (app.clientWidth || 1));
+    return 2 * Math.atan(Math.tan((camera.fov || LENS) * Math.PI / 360) * widen) * 180 / Math.PI;
+  }
+
   function aim(builder, structures, camera) {
     if (!camera) return;
-    if (camera.target) {
-      var d = camera.direction, t = camera.target, k = camera.distance;
-      builder.camera({ target: t, position: [t[0] - d[0] * k, t[1] - d[1] * k, t[2] - d[2] * k], up: camera.up });
+    if (camera.position) {
+      // Mol* moves a given position by a factor that depends on the lens angle; undo that first.
+      var t = camera.target, p = camera.position, k = 2 * Math.sin(lens(camera) * Math.PI / 360);
+      builder.camera({ target: t, position: [t[0] + (p[0] - t[0]) * k, t[1] + (p[1] - t[1]) * k, t[2] + (p[2] - t[2]) * k], up: camera.up });
     } else {
       structures[camera.in || 0].component({ selector: camera.focus || 'all' })
         .focus({ direction: camera.direction, up: camera.up, radius: camera.radius || null, radius_factor: 1.05 });
@@ -138,7 +154,7 @@
     var structures = files.map(function (url) {
       return builder.download({ url: url }).parse({ format: 'pdb' }).modelStructure({});
     });
-    config.parts.filter(visible).forEach(function (part) { draw(structures, part); });
+    config.parts.filter(visible).forEach(function (part) { draw(builder, structures, part); });
     aim(builder, structures, camera);
     return JSON.stringify(builder.getState());
   }
@@ -170,6 +186,7 @@
     // One load at a time: a click that arrives while a scene is loading waits its turn, so the
     // last thing clicked is always what ends up on screen.
     pending = pending.then(function () {
+      if (camera) plugin.canvas3d.setProps({ camera: { fov: lens(camera) } });
       return viewer.loadMvsData(scene3d, 'mvsj', { keepCamera: !camera, doNotReportErrors: true });
     }).then(function () {
       if (!loaded()) throw new Error('The structure file could not be loaded.');
@@ -443,7 +460,7 @@
     e.preventDefault();
     // Zoom stops before the camera reaches the pivot, and before the structure shrinks to a dot.
     var distance = Math.sqrt(next.back[0] * next.back[0] + next.back[1] * next.back[1] + next.back[2] * next.back[2]);
-    var far = 6 * (plugin.canvas3d.boundingSphere.radius || 50);
+    var far = 3 * (plugin.canvas3d.boundingSphere.radius || 50) / Math.tan(plugin.canvas3d.camera.state.fov / 2);
     if (distance < 8 || distance > far) return;
     camera.setState({ position: [t[0] + next.back[0], t[1] + next.back[1], t[2] + next.back[2]], up: next.up }, reducedMotion ? 0 : 120);
     plugin.canvas3d.requestDraw();

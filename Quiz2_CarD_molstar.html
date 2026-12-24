@@ -32,7 +32,9 @@
   var POLYMERASE = [range('A', 6, 229), range('B', 6, 225), range('C', 2, 1116), range('D', 3, 1499),
                     range('E', 2, 93), range('H', 93, 438)];
   var DNA = [range('U', 1, 35), range('T', 171, 200)];
-  var START = { direction: [0.902, -0.431, 0.034], up: [-0.136, -0.209, 0.968], target: [135.1, 51.5, 92.8], distance: 140.0 };   // the session's opening viewpoint, measured from where JSmol draws the atoms
+  // The session's opening viewpoint: the eye position, aim and lens angle of the original page, solved from JSmol's own
+  // rotation matrix and the screen positions of 400 atoms (agreement about 1 pixel).
+  var START = { position: [-172.28, 177.4, 70.47], target: [139.42, 50.07, 94.11], up: [-0.15, -0.188, 0.971], fov: 20.02 };
 
   window.MOLVIEW = {
     title: 'CarD bound to RNA polymerase and DNA',

@@ -15,9 +15,9 @@
 // DNA polymerase III alpha subunit with DNA (PDB 3E0D). Chains, colors and the saved viewpoint
 // follow Quiz1_JsMOL_3E0D.html: chains A, C and D are drawn; B, E and F are not.
 (function () {
-  // "Move to View 1": the viewpoint the original page's Jmol moveto command produces, measured from
-  // where JSmol draws the atoms.
-  var VIEW1 = {direction: [0.679, 0.252, 0.689], up: [-0.479, -0.559, 0.677], target: [47.2, -7.6, 38.7], distance: 81.8};
+  // "Move to View 1": the eye position, aim and lens angle of the original page, solved from JSmol's own
+  // rotation matrix and the screen positions of 400 atoms (agreement about 1 pixel).
+  var VIEW1 = { position: [-79.12, -92.55, -164.02], target: [30.82, -18.45, 10.3], up: [-0.55, -0.585, 0.596], fov: 15.07 };
   var PURPLE = '#915C94', GOLD = '#E3AB24', TEAL = '#6DA4AB', ORANGE = '#E8724A', WHITE = '#FFFFFF', CARBON = '#909090';
   function range(id, first, last) { return { auth_asym_id: id, beg_auth_seq_id: first, end_auth_seq_id: last }; }
   // Chain D ends in a modified nucleotide (DOC 21) that JSmol leaves out of the cartoon, so stop at 20.

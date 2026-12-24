@@ -15,14 +15,14 @@
 // RNA polymerase holoenzyme with promoter DNA and RNA (PDB 4G7O). Chains, colors, buttons and
 // saved viewpoints follow Quiz1_Jsmol_4G70.html. Only the first complex (chains A-I) is drawn.
 (function () {
-  // The five saved viewpoints: what the original page's Jmol moveto commands produce, measured from
-  // where JSmol draws the atoms.
+  // The five saved viewpoints: the eye position, aim and lens angle of the original page, solved from JSmol's own
+  // rotation matrix and the screen positions of 400 atoms (agreement about 1 pixel).
   var VIEWS = [
-    { label: 'Move to View 1', camera: {direction: [0.542, 0.376, 0.752], up: [-0.531, -0.541, 0.653], target: [61.2, 2.5, 61.1], distance: 91.7} },
-    { label: 'Move to View 2', camera: {direction: [-0.683, 0.059, 0.728], up: [0.016, -0.995, 0.095], target: [67.2, -3.6, 58.9], distance: 67.4} },
-    { label: 'Move to View 3', camera: {direction: [-0.974, 0.036, 0.224], up: [0.003, -0.985, 0.171], target: [67.9, 11.9, 62.6], distance: 91.5} },
-    { label: 'Move to View 4', camera: {direction: [-0.323, -0.928, -0.184], up: [0.892, -0.364, 0.268], target: [64.0, 1.5, 62.0], distance: 107.7} },
-    { label: 'Move to View 5', camera: {direction: [0.922, 0.293, -0.255], up: [-0.387, 0.747, -0.541], target: [70.0, 5.0, 74.7], distance: 86.9} }
+    { label: 'Move to View 1', camera: { position: [-120.12, -120.98, -213.55], target: [79.51, 14.39, 87.16], up: [-0.537, -0.576, 0.616], fov: 12.26 } },
+    { label: 'Move to View 2', camera: { position: [246.85, -25.86, -137.44], target: [72.09, -4.86, 51.27], up: [0.009, -0.993, 0.119], fov: 12.26 } },
+    { label: 'Move to View 3', camera: { position: [412.99, -16.07, -12.98], target: [93.95, 9.79, 56.24], up: [-0.038, -0.98, 0.193], fov: 12.27 } },
+    { label: 'Move to View 4', camera: { position: [197.61, 382.11, 127.28], target: [75.0, 33.28, 67.71], up: [0.893, -0.36, 0.269], fov: 12.26 } },
+    { label: 'Move to View 5', camera: { position: [-239.18, -84.97, 163.67], target: [100.54, 13.52, 67.69], up: [-0.37, 0.768, -0.522], fov: 12.27 } }
   ];
   var TEAL = '#6DA4AB', BLUE = '#4996CC', PURPLE = '#915C94', GOLD = '#E3AB24', WHITE = '#FFFFFF', RED = '#BC5362';
   function range(id, first, last) { return { auth_asym_id: id, beg_auth_seq_id: first, end_auth_seq_id: last }; }
@@ -39,7 +39,8 @@
     chains: { A: 'RNA polymerase', B: 'RNA polymerase', C: 'RNA polymerase', D: 'RNA polymerase', E: 'RNA polymerase',
               F: 'sigma', G: 'DNA', H: 'DNA', I: 'RNA' },
     parts: [
-      { select: CORE, as: 'surface', surface: 'gaussian', color: TEAL, scenes: ['all', 'core'] },
+      // The course's own surface (4G7O_surface.jvxl), converted to a format Mol* reads.
+      { as: 'mesh', file: 'structures/4G7O_surface.ply', color: TEAL, scenes: ['all', 'core'] },
       { select: SIGMA, as: 'cartoon', color: BLUE, colors: [[range('F', 320, 340), PURPLE]], scenes: REST },
       { select: range('F', 323, 326), as: 'spheres', color: PURPLE, elements: true, scenes: REST },
       { select: DNA1, as: 'cartoon', color: GOLD, scenes: REST },

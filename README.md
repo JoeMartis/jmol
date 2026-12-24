@@ -64,7 +64,13 @@ format is described at the top of `molview.js`. `molstar/` holds the Mol* 5.14.0
   that fades toward the edges. It changes lighting only, never what is drawn or its base color, and
   costs roughly half again as much graphics work per frame.
 - Chains, colors and buttons were copied from the JSmol pages. The saved viewpoints ("Move to View
-  1" and so on) were recovered by measuring where JSmol draws a sample of atoms for each one.
+  1" and so on, and CarD's opening view) use the original eye position, aim and lens angle, solved
+  from JSmol's own rotation matrix and the screen positions of about 400 atoms (agreement about one
+  pixel). In a frame narrower than 4:3 the lens opens so everything in the original picture shows.
+- `4G7O_surface.ply` is the course's surface, `4G7O_surface.jvxl`, as decoded by JSmol: the same
+  22,447 points and 43,175 triangles in a format Mol* reads. Pointing at it does not name a residue.
+- Helices and strands follow the PDB entry. JSmol leaves out a helix that starts on the residue
+  where the previous one ends, so its ribbons lack 63 helix residues in 4U7B and 25 in 3E0D.
 - Mol* cannot open a PyMOL session, so the CarD page uses `CarD_session_CarD.pdb` (chain A of the
   session's 4L5G) and `CarD_session_RNAP_DNA.pdb` (its 1L9Z): the session's own coordinates for the
   molecules it displays, checked against the session atom for atom (identical names and numbering,
