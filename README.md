@@ -8,16 +8,16 @@ sandboxed"), and JSmol is all script.
 
 ## Using a viewer in a problem
 
-Once GitHub Pages is turned on for this repository (Settings → Pages → deploy from a branch,
-folder `/`), each page has an address like:
+The site is published on Cloudflare from this repository (GitHub Pages also works), and
+each page has an address like:
 
-    https://joemartis.github.io/jmol/Quiz5_Sak5Gal4_1D66.html
+    https://jmol.joemartis.workers.dev/Quiz5_Sak5Gal4_1D66.html
 
 In the problem, change the iframe's `src` from `/static/...` to that address and leave the rest
 as it is:
 
 ```html
-<iframe src="https://joemartis.github.io/jmol/Quiz5_Sak5Gal4_1D66.html" width="817" height="700"></iframe>
+<iframe src="https://jmol.joemartis.workers.dev/Quiz5_Sak5Gal4_1D66.html" width="817" height="700"></iframe>
 ```
 
 ## What is here
@@ -142,5 +142,5 @@ What they do not do:
 When embedding a viewer, give the iframe a `title`, which screen readers announce:
 
 ```html
-<iframe src="https://joemartis.github.io/jmol/Sak5_molstar.html" title="3D structure of the Sak5 DNA-binding domain bound to DNA" width="817" height="700"></iframe>
+<iframe src="https://jmol.joemartis.workers.dev/Sak5_molstar.html" title="3D structure of the Sak5 DNA-binding domain bound to DNA" width="817" height="700"></iframe>
 ```
