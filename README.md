@@ -114,25 +114,6 @@ Do not name a script variable `defaultView` (or anything else that is a property
 Inside an `onclick="..."` attribute the browser looks names up on the page's `document` first,
 so `defaultView` there means the browser window, not your script, and the button does nothing.
 
-## The Search (`discovery.html`)
-
-A 10 to 15 minute experience about how Cas9 finds one stretch of DNA, meant to be fun and separate from
-the graded problems: it uses PDB entry 4UN3, which no quiz uses.
-
-- **Hunt.** Three rounds. Players find that reading every place is slow, work out for themselves what
-  tells the virus from the bacterium's own copy (the GG tag, or PAM), then use the tag, then choose
-  between speed and accuracy. It ends with a design question about how long the tag should be.
-- **Look inside.** `Cas9_molstar.html` in a frame. Each question asks for a guess first.
-- **Explain it.** Guesses, findings and the student's own words, kept only in their browser.
-
-Why it is built this way: guessing before seeing an answer helps people remember it; points and badges do
-little for lasting interest, so there are none; and decoration that does not carry the idea hurts
-learning, so every effect stands for something in the science.
-
-Every distance, and the guide and tag letters, come from `structures/4UN3.pdb`. The time costs are
-invented, and the page says so. Add `?dna=<number>` to give a whole class the same boards. Players who
-cannot use the 3D view can answer from a list.
-
 ## Accessibility
 
 What the pages do:

@@ -90,6 +90,3 @@ button[aria-pressed="true"] { background: #2450ad; border-color: #8ab4ff; box-sh
   #options input { width: 20px; height: 20px; }
   button { min-height: 38px; }
 }
-
-/* Only the 3D view, for a page that embeds this one (?bare). */
-body.bare #sidebar, body.bare #status { display: none; }
