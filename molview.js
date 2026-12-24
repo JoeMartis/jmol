@@ -18,6 +18,8 @@
 //                 colors: [[selector, color]],   recolor parts of it
 //                 opacity, size, text,           text is for as: 'label'
 //                 as: 'mesh', file: 'x.ply',     instead of select: draw a ready-made surface
+//                 as: 'distance', from, to,      instead of select: a dashed line between two atoms, with
+//                                                its length unless label is false
 //                 scenes: ['key'], if: 'toggle', unless: 'toggle' }   when to draw it
 //   scenes:   [{ key, label, caption, camera }]  alternative displays; one is always active. The
 //             caption says in words what the scene shows: it is the text alternative to the picture
@@ -25,6 +27,8 @@
 //   toggles:  [{ key, label }]                   checkboxes used by parts' if / unless
 //   camera:   starting camera when the first scene has none
 // }
+// With ?bare in the address the page shows only the 3D view, for another page to embed and drive
+// through window.molview: scene(key), and onPick / onHover, which receive { chain, residue, name, text }.
 // A camera is { direction, up, focus: selector, radius }  (frame those atoms; add in: 1 for another file)
 //          or { position, target, up, fov }  (an exact viewpoint: where the eye is, what it looks at,
 //             and the vertical lens angle in degrees of a 4:3 picture).
@@ -108,6 +112,11 @@
   function draw(builder, structures, part) {
     if (part.as === 'mesh') {   // a ready-made surface, drawn exactly as it is in its file
       builder.download({ url: new URL(part.file, window.location.href).href }).parse({ format: 'ply' }).shape({}).color({ color: part.color });
+      return;
+    }
+    if (part.as === 'distance') {
+      structures[part.in || 0].primitives({}).distance({ start: part.from, end: part.to, color: part.color, radius: part.size || 0.08,
+        dash_length: 0.3, label_template: part.label === false ? '' : '{{distance}}', label_color: '#FFFFFF', label_size: part.text || 1 });
       return;
     }
     var component = structures[part.in || 0].component({ selector: part.select });
@@ -291,7 +300,16 @@
     if (text) { $('readout').textContent = ''; $('readout').appendChild(element('b')).textContent = text; }
   }
 
+  // What an embedding page is told about the atom or residue under the pointer.
+  function tell(listener, loci) {
+    var text = listener && describe(loci);
+    if (!text) return;
+    var at = lib.structure.StructureElement.Loci.getFirstLocation(loci), props = lib.structure.StructureProperties;
+    listener({ chain: props.chain.auth_asym_id(at), residue: props.residue.auth_seq_id(at), name: props.atom.auth_comp_id(at), text: text });
+  }
+
   function onHover(event) {
+    tell(window.molview.onHover, event.current.loci);
     if (!measuring) identify(event.current.loci);   // while measuring, the readout carries the prompts
   }
 
@@ -317,6 +335,7 @@
   }
 
   function onClick(event) {
+    tell(window.molview.onPick, event.current.loci);
     if (!measuring) { identify(event.current.loci); return; }
     var loci = singleAtom(event.current.loci), text = describe(loci);
     if (!text) {   // empty space: cancels, as the course's viewing instructions describe
@@ -425,6 +444,7 @@
     document.addEventListener('keydown', function (e) {
       var typing = e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox');
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (bare) return;   // the embedding page has its own controls
       var n = parseInt(e.key, 10);
       if (n >= 1 && n <= shortcuts.length) shortcuts[n - 1]();
     });
@@ -477,6 +497,8 @@
   // ---- start up --------------------------------------------------------------------------------
 
   buildPage();
+  var bare = /[?&]bare\b/.test(window.location.search);
+  if (bare) document.body.classList.add('bare');
   if (!window.molstar) {   // molstar/molstar.js did not download
     fail(new Error('The Mol* library did not load.'));
     return;
@@ -492,7 +514,7 @@
     viewer = created;
     plugin = viewer.plugin;
     lib = window.molstar.lib;
-    window.molview = { viewer: viewer, render: render };
+    window.molview = { viewer: viewer, render: render, scene: setScene, onPick: null, onHover: null, ready: false };
     // Identify single atoms on hover, as the course's viewing instructions describe.
     plugin.managers.interactivity.setProps({ granularity: 'element' });
     plugin.canvas3d.setProps({ camera: { helper: { axes: { name: 'off', params: {} } } } });
@@ -506,5 +528,6 @@
   }).then(function () {
     $('loading').classList.add('hidden');
     $('stage').classList.add('ready');
+    window.molview.ready = true;
   }).catch(fail);
 })();

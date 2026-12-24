@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cas9 holding its guide and target DNA</title>
+<link rel="stylesheet" href="molstar/molstar.css">
+<link rel="stylesheet" href="molview.css">
+</head>
+<body>
+<!-- Shown while the viewer downloads; molview.js then builds the page in its place. -->
+<div id="loading" role="status"><span class="spinner" aria-hidden="true"></span>Loading viewer…</div>
+<noscript><p style="padding: 20px">This 3D viewer needs JavaScript.</p></noscript>
+<script>
+// Cas9 with its guide RNA and target DNA (PDB 4UN3, Anders et al. 2014), used by discovery.html.
+// Everything stated here was measured in structures/4UN3.pdb:
+//   the 20 guide letters (chain A, 1-20) all pair with the target strand (chain C, 28-9)
+//   Arg1333 and Arg1335 hydrogen-bond to the two Gs next to the target (chain D, 6 and 7)
+//   residue 840, where the residue that cuts the target strand sits, is 32 A from the phosphate it
+//   cuts (chain C, 12). In this crystal it is an alanine, a mutation that keeps Cas9 from cutting.
+(function () {
+  var PROTEIN = '#8C9BB5', GUIDE = '#F2913D', TARGET = '#5CC8F2', OTHER = '#F5E663', BLADE = '#F0569A', WHITE = '#FFFFFF';
+  function range(id, first, last) { return { auth_asym_id: id, beg_auth_seq_id: first, end_auth_seq_id: last }; }
+  function residues(id, numbers) { return numbers.map(function (n) { return { auth_asym_id: id, auth_seq_id: n }; }); }
+  function atom(id, n, name) { return { auth_asym_id: id, auth_seq_id: n, auth_atom_id: name }; }
+  var CAS9 = range('B', 4, 1364), RNA = range('A', 1, 81), T = range('C', 1, 28), N = range('D', 2, 12);
+  var MATCH = [range('A', 1, 20), range('C', 9, 28)], GG = residues('D', [6, 7]);
+  // Every residue with an atom within 9 A of the two Gs' bases, so the right ones are not singled out.
+  var AROUND = [1107, 1108, 1109, 1111, 1118, 1135, 1136, 1137, 1138, 1200, 1215, 1216, 1218, 1219, 1220, 1221, 1320, 1321, 1333, 1335, 1336, 1337];
+  var FACE = [-0.41, 0.03, -0.91];
+
+  window.MOLVIEW = {
+    title: 'Cas9 holding its guide and target DNA',
+    pdb: 'structures/4UN3.pdb',
+    legend: [{ color: PROTEIN, label: 'Cas9 protein' }, { color: GUIDE, label: 'Guide RNA' },
+             { color: TARGET, label: 'DNA strand it reads' }, { color: OTHER, label: 'Other DNA strand' },
+             { color: BLADE, label: 'Cutting site', round: true }],
+    chains: { A: 'guide RNA', B: 'Cas9', C: 'DNA strand being read', D: 'other DNA strand' },
+    parts: [
+      { select: CAS9, as: 'surface', color: PROTEIN, scenes: ['whole'] },
+      { select: CAS9, as: 'cartoon', color: PROTEIN, opacity: 0.35, scenes: ['inside', 'blade'] },
+      { select: [range('B', 4, 774), range('B', 906, 1364)], as: 'cartoon', color: PROTEIN, opacity: 0.2, scenes: ['blade-found'] },
+      { select: RNA, as: 'cartoon', color: GUIDE, scenes: ['whole', 'inside', 'blade', 'blade-found'] },
+      { select: T, as: 'cartoon', color: TARGET, scenes: ['whole', 'inside', 'blade', 'blade-found'] },
+      { select: N, as: 'cartoon', color: OTHER, scenes: ['whole', 'inside', 'blade', 'blade-found'] },
+      // The match, letter by letter
+      { select: MATCH[0], as: 'sticks', color: GUIDE, elements: ['N', 'O', 'P'], scenes: ['match'] },
+      { select: MATCH[1], as: 'sticks', color: TARGET, elements: ['N', 'O', 'P'], scenes: ['match'] },
+      { select: [range('D', 5, 12), range('C', 1, 8)], as: 'cartoon', color: OTHER, colors: [[range('C', 1, 8), TARGET]], scenes: ['match'] },
+      { select: GG, as: 'spheres', color: OTHER, size: 0.7, scenes: ['match'] },
+      // The two Gs and their surroundings
+      { select: [range('D', 4, 9), range('C', 4, 9)], as: 'cartoon', color: OTHER, colors: [[range('C', 4, 9), TARGET]], scenes: ['tag', 'tag-found'] },
+      { select: GG, as: 'sticks', color: OTHER, elements: ['N', 'O', 'P'], size: 1.3, scenes: ['tag', 'tag-found'] },
+      { select: residues('C', [6, 7]), as: 'sticks', color: TARGET, elements: ['N', 'O', 'P'], scenes: ['tag', 'tag-found'] },
+      { select: residues('B', AROUND), as: 'sticks', color: PROTEIN, elements: ['N', 'O'], scenes: ['tag'] },
+      { select: range('B', 1326, 1340), as: 'cartoon', color: PROTEIN, opacity: 0.5, scenes: ['tag-found'] },
+      { select: residues('B', [1333, 1335]), as: 'sticks', color: BLADE, elements: ['N', 'O'], size: 1.3, scenes: ['tag-found'] },
+      { select: residues('B', [1333]), as: 'label', text: 'Arg 1333', scenes: ['tag-found'] },
+      { select: residues('B', [1335]), as: 'label', text: 'Arg 1335', scenes: ['tag-found'] },
+      { as: 'distance', from: atom('B', 1333, 'NH2'), to: atom('D', 6, 'O6'), color: WHITE, text: 1.1, scenes: ['tag-found'] },
+      { as: 'distance', from: atom('B', 1333, 'NH1'), to: atom('D', 6, 'N7'), color: WHITE, label: false, scenes: ['tag-found'] },
+      { as: 'distance', from: atom('B', 1335, 'NH1'), to: atom('D', 7, 'O6'), color: WHITE, text: 1.1, scenes: ['tag-found'] },
+      { as: 'distance', from: atom('B', 1335, 'NH2'), to: atom('D', 7, 'N7'), color: WHITE, label: false, scenes: ['tag-found'] },
+      // The blade and the spot it has to cut
+      { select: { auth_asym_id: 'C', auth_seq_id: 12 }, as: 'spheres', color: WHITE, scenes: ['blade', 'blade-found'] },
+      { select: { auth_asym_id: 'B', auth_seq_id: 840 }, as: 'spheres', color: BLADE, size: 1.4, scenes: ['blade-found'] },
+      { select: range('B', 775, 905), as: 'cartoon', color: BLADE, opacity: 0.45, scenes: ['blade-found'] },
+      { as: 'distance', from: atom('B', 840, 'CA'), to: atom('C', 12, 'P'), color: '#FFE45C', size: 0.5, text: 6, scenes: ['blade-found'] }
+    ],
+    scenes: [
+      { key: 'whole', label: 'The whole machine', camera: { direction: [-0.78, -0.07, -0.62], up: [0.1, 0.96, -0.24], focus: [CAS9, RNA, T, N] },
+        caption: 'Cas9 drawn as a grey-blue surface. Its guide RNA (orange) and the target DNA (blue and yellow) run through a channel in the middle.' },
+      { key: 'inside', label: 'See through it', camera: { direction: [-0.78, -0.07, -0.62], up: [0.1, 0.96, -0.24], focus: [CAS9, RNA, T, N] },
+        caption: 'The same view with the protein as a faint ribbon, showing the guide RNA (orange) wound around the DNA strand it reads (blue).' },
+      { key: 'match', label: 'The 20-letter match', camera: { direction: FACE, up: [-0.67, 0.1, 0.73], focus: MATCH.concat(GG) },
+        caption: 'Protein hidden. The 20 guide letters (orange) are each paired with a letter of the target strand (blue). The two Gs beside the match are drawn as yellow spheres.' },
+      { key: 'tag', label: 'Around the two Gs', camera: { direction: [0.648, -0.749, -0.137], up: [0.459, 0.241, 0.855], focus: GG.concat(residues('B', [1333, 1335])), radius: 13 },
+        caption: 'A close-up of the two Gs (yellow) and every part of the protein near them (grey-blue).' },
+      { key: 'tag-found', label: 'What holds the two Gs', camera: { direction: [0.648, -0.749, -0.137], up: [0.459, 0.241, 0.855], focus: GG.concat(residues('B', [1333, 1335])), radius: 9.5 },
+        caption: 'Two arginines, 1333 and 1335 (pink), each reach out to one G (yellow). Dashed lines are hydrogen bonds, 2.6 to 3.3 Å long.' },
+      { key: 'blade', label: 'The place to cut', camera: { direction: [-0.78, -0.07, -0.62], up: [0.1, 0.96, -0.24], focus: [{ auth_asym_id: 'B', auth_seq_id: 840 }, { auth_asym_id: 'C', auth_seq_id: 12 }], radius: 40 },
+        caption: 'The white spheres mark the DNA letter at the place Cas9 must cut in the strand it reads.' },
+      { key: 'blade-found', label: 'Where the blade is', camera: { direction: [-0.78, -0.07, -0.62], up: [0.1, 0.96, -0.24], focus: [{ auth_asym_id: 'B', auth_seq_id: 840 }, { auth_asym_id: 'C', auth_seq_id: 12 }], radius: 40 },
+        caption: 'The part of Cas9 that cuts this strand is pink. Its cutting site (pink spheres) is 32 Å from the place to cut (white spheres).' }
+    ]
+  };
+})();
+</script>
+<script src="molstar/molstar.js"></script>
+<script src="molview.js"></script>
+</body>
+</html>
