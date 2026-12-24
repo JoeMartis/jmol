@@ -1,63 +1,85 @@
-/* Layout for the Mol* viewer pages: controls in a sidebar, the 3D canvas in the rest of the frame. */
+/* Layout and styling for the Mol* viewer pages: controls in a sidebar, the 3D canvas in the rest
+   of the frame. Text and control colors are chosen to meet WCAG AA contrast on these backgrounds. */
 html, body { height: 100%; margin: 0; background: #0b0e14; color: #e8eaf0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.35;
+  -webkit-font-smoothing: antialiased; }
 body { display: flex; }
 
-#sidebar { flex: 0 0 208px; box-sizing: border-box; padding: 12px; overflow-y: auto;
+#sidebar { flex: 0 0 216px; box-sizing: border-box; padding: 14px 12px; overflow-y: auto;
   display: flex; flex-direction: column; gap: 14px;
-  background: #121722; border-right: 1px solid rgba(255, 255, 255, 0.10); }
+  background: linear-gradient(180deg, #161c2a 0%, #10141e 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.10); }
 #stage { flex: 1 1 auto; position: relative; min-width: 0; }
-#app { position: absolute; inset: 0; }
+#app { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
+#stage.ready #app { opacity: 1; }
 /* The canvas covers an outline on #app itself, so the focus ring is drawn on top of it. */
 #app:focus-visible::after { content: ''; position: absolute; inset: 0; z-index: 5; border: 3px solid #8ab4ff; pointer-events: none; }
-/* Text for screen readers only. */
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Mol*'s own overlays are replaced by the sidebar and the status bar. */
+/* Mol*'s own overlays are replaced by the sidebar and the status bar, and its frame is not needed. */
 .msp-highlight-info, .msp-viewport-controls, .msp-state-snapshot-viewport-controls,
 .msp-snapshot-description-wrapper { display: none !important; }
+.msp-plugin, .msp-plugin .msp-layout-standard, .msp-plugin .msp-viewport { border: 0 !important; }
+/* Text for screen readers only. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-#title h1 { margin: 0 0 8px; font-size: 15px; line-height: 1.25; font-weight: 600; }
-#legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; }
+#title h1 { margin: 0 0 10px; font-size: 16px; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; }
+#legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 12.5px; color: #d3d9e6; }
 #legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.chip { flex: none; width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .35); }
+.chip { flex: none; width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .45); }
 .chip.round { border-radius: 50%; }
 
+#sidebar section { display: flex; flex-direction: column; gap: 7px; }
+#sidebar section[hidden] { display: none; }
+#sidebar h2 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #9ba8c2; }
 #scenes, #cameras, #tools { display: flex; flex-direction: column; gap: 6px; }
-#scenes:empty, #cameras:empty, #options:empty { display: none; }
-#options { display: flex; flex-direction: column; gap: 7px; }
-#options label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+#options { display: flex; flex-direction: column; gap: 8px; }
+#options label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+#options input { width: 15px; height: 15px; margin: 0; accent-color: #5b8cff; }
 
 button { font: inherit; color: inherit; cursor: pointer; text-align: left;
-  background: #1a2130; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 8px; padding: 7px 10px; }
-button:hover { background: #28324a; }
+  background: #1a2130; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 9px; padding: 7px 10px;
+  transition: background-color .15s ease, border-color .15s ease, transform .1s ease; }
+button:hover { background: #26304a; border-color: rgba(255, 255, 255, 0.6); }
+button:active { transform: translateY(1px); }
 button:focus-visible, input:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
-button[aria-pressed="true"] { background: #2450ad; border-color: #8ab4ff; }
-#scenes button kbd, #cameras button kbd { opacity: .85; font: inherit; margin-right: 7px; }
+button[aria-pressed="true"] { background: #2450ad; border-color: #8ab4ff; box-shadow: 0 0 0 3px rgba(91, 140, 255, 0.22); }
+#scenes button kbd, #cameras button kbd { display: inline-block; min-width: 1.1em; margin-right: 7px; opacity: .85;
+  font: inherit; font-variant-numeric: tabular-nums; }
 
-#status { position: absolute; z-index: 10; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px;
-  background: rgba(13, 17, 26, 0.80); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 10px;
+#status { position: absolute; z-index: 10; left: 12px; right: 12px; bottom: 12px; padding: 10px 14px;
+  background: rgba(13, 17, 26, 0.84); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   pointer-events: none; }
 #status p { margin: 0; }
 #caption { color: #c9d1e3; }
 #caption:empty { display: none; }
 #readout { margin-top: 4px !important; font-variant-numeric: tabular-nums; }
-#readout b { color: #fff; }
+#readout b { color: #fff; font-weight: 650; }
 #measurement { margin-top: 4px !important; color: #ffe08a; font-variant-numeric: tabular-nums; }
 #measurement:empty { display: none; }
 
-#loading { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
-  padding: 20px; text-align: center; background: #0b0e14; font-size: 16px; }
+#loading { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; gap: 14px;
+  align-items: center; justify-content: center; padding: 20px; text-align: center;
+  background: radial-gradient(circle at 50% 45%, #1c2538 0%, #0b0e14 70%); color: #d3d9e6; font-size: 15px; }
 #loading.hidden { display: none; }
 #loading a { color: #8ab4ff; }
+.spinner { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.18); border-top-color: #8ab4ff;
+  animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Honor the system's reduced-motion setting. */
+@media (prefers-reduced-motion: reduce) {
+  #app, button { transition: none; }
+  .spinner { animation: none; }
+}
 
 /* Narrow frames: controls move above the canvas and wrap. */
 @media (max-width: 640px) {
   body { flex-direction: column; }
-  #sidebar { flex: none; flex-direction: row; flex-wrap: wrap; gap: 8px 12px; padding: 8px; max-height: 45%;
+  #sidebar { flex: none; flex-direction: row; flex-wrap: wrap; gap: 8px 14px; padding: 8px; max-height: 45%;
     border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.10); }
   #title { flex: 1 1 100%; }
   #title h1 { margin-bottom: 4px; }
-  #legend { display: flex; flex-wrap: wrap; }
+  #sidebar section { gap: 4px; }
   #scenes, #cameras, #tools, #options { flex-direction: row; flex-wrap: wrap; }
   button { padding: 5px 8px; }
 }

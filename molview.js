@@ -46,6 +46,9 @@
   var measuring = false, firstPick = null, tourTimer = null;
   var widening = false;
   var pending = Promise.resolve(), spinning = false;
+  // Enhanced rendering costs more graphics power, so it starts off on phones and tablets.
+  var enhanced = !touch;
+  var FINISH = { metalness: 0, roughness: 0.4, bumpiness: 0 };
   var files = [].concat(config.pdb).map(function (path) { return new URL(path, window.location.href).href; });
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -68,20 +71,20 @@
     document.body.innerHTML =
       '<aside id="sidebar">' +
         '<header id="title"><h1></h1><ul id="legend">' + legend + '</ul></header>' +
-        '<nav id="scenes" aria-label="Displays"></nav>' +
-        '<nav id="cameras" aria-label="Viewpoints"></nav>' +
-        '<div id="options" role="group" aria-label="Display options"></div>' +
-        '<div id="tools">' +
+        '<section><h2 id="h-scenes">Views</h2><nav id="scenes" aria-labelledby="h-scenes"></nav></section>' +
+        '<section><h2 id="h-cameras">Viewpoints</h2><nav id="cameras" aria-labelledby="h-cameras"></nav></section>' +
+        '<section><h2 id="h-options">Display</h2><div id="options" role="group" aria-labelledby="h-options"></div></section>' +
+        '<section><h2 id="h-tools">Tools</h2><div id="tools" role="group" aria-labelledby="h-tools">' +
           '<button type="button" id="btn-measure" aria-pressed="false">Measure distance</button>' +
           '<button type="button" id="btn-clear">Clear measurements</button>' +
           '<button type="button" id="btn-tour" aria-pressed="false">Play tour</button>' +
-        '</div>' +
+        '</div></section>' +
       '</aside>' +
       '<main id="stage">' +
         '<div id="app" role="application" tabindex="0" aria-describedby="description caption keys"></div>' +
         '<p id="description" class="sr-only"></p>' +
         '<p id="keys" class="sr-only">Keyboard: arrow keys rotate the structure, plus and minus zoom, Home or R returns to the starting view.</p>' +
-        '<div id="loading" role="status">Loading structure…</div>' +
+        '<div id="loading" role="status"><span class="spinner" aria-hidden="true"></span>Loading structure…</div>' +
         '<footer id="status"><p id="caption" aria-live="polite"></p><p id="readout" aria-live="polite"></p>' +
           '<p id="measurement" aria-live="polite"></p></footer>' +
       '</main>';
@@ -104,6 +107,8 @@
     var component = structures[part.in || 0].component({ selector: part.select });
     if (part.as === 'label') { component.label({ text: part.text }); return; }
     var parameters = { type: REPRESENTATION[part.as] };
+    // A slightly glossy finish and finer geometry; neither changes what is drawn or its color.
+    if (enhanced) parameters.custom = { molstar_representation_params: { material: FINISH, quality: 'high' } };
     if (part.size) parameters.size_factor = part.size;
     if (part.as === 'surface' && part.surface) parameters.surface_type = part.surface;
     var representation = component.representation(parameters).color({ color: part.color });
@@ -169,6 +174,7 @@
     }).then(function () {
       if (!loaded()) throw new Error('The structure file could not be loaded.');
       if (spinning) setSpin(true);
+      applyStyle();
     });
     var result = pending;
     pending = pending.catch(function (error) {
@@ -176,6 +182,38 @@
       $('readout').textContent = 'This view could not be loaded. Check your connection and reload the page.';
     });
     return result;
+  }
+
+  // Lighting and finish only: soft shading in crevices, a second light, thin outlines and a backdrop
+  // that fades toward the edges. Loading a scene resets these, so render() applies them again.
+  function applyStyle() {
+    var plain = { name: 'off', params: {} };
+    plugin.canvas3d.setProps({
+      renderer: {
+        light: enhanced
+          ? [{ inclination: 150, azimuth: 320, color: 0xFFFFFF, intensity: 0.6 },    // key light
+             { inclination: 60, azimuth: 140, color: 0xCFE0FF, intensity: 0.25 }]    // cool fill from behind
+          : [{ inclination: 150, azimuth: 320, color: 0xFFFFFF, intensity: 0.6 }],
+        ambientIntensity: enhanced ? 0.45 : 0.4
+      },
+      // Light fog only: strong fog greys out the far side of a structure and misrepresents its colors.
+      cameraFog: { name: 'on', params: { intensity: enhanced ? 8 : 15 } },
+      postprocessing: {
+        occlusion: { name: 'on', params: {
+          samples: 32, radius: 5, bias: 0.8, blurKernelSize: 15, blurDepthBias: 0.5, resolutionScale: 1,
+          color: 0x000000, transparentThreshold: 0.4,
+          multiScale: enhanced
+            ? { name: 'on', params: { levels: [{ radius: 2, bias: 1 }, { radius: 5, bias: 1 }, { radius: 8, bias: 1 }, { radius: 11, bias: 1 }],
+                                      nearThreshold: 10, farThreshold: 1500 } }
+            : plain } },
+        shadow: plain,   // Mol*'s cast shadows leave stripes on ribbons
+        outline: enhanced ? { name: 'on', params: { scale: 1, threshold: 0.33, color: 0x05070C, includeTransparent: true } } : plain,
+        sharpening: enhanced ? { name: 'on', params: { sharpness: 0.3, denoise: true } } : plain,
+        background: { variant: enhanced
+          ? { name: 'radialGradient', params: { centerColor: 0x1C2538, edgeColor: 0x05070B, ratio: 0.5, coverage: 'viewport' } }
+          : plain }
+      }
+    });
   }
 
   function loaded() {
@@ -348,6 +386,9 @@
       label.firstChild.addEventListener('change', function (e) { state.toggles[toggle.key] = e.target.checked; render(null); });
       $('options').appendChild(label);
     });
+    var fine = element('label', {}, '<input type="checkbox"' + (enhanced ? ' checked' : '') + '> Enhanced rendering');
+    fine.firstChild.addEventListener('change', function (e) { enhanced = e.target.checked; render(null); });
+    $('options').appendChild(fine);
     var spin = element('label', {}, '<input type="checkbox"> Spin');
     spin.firstChild.addEventListener('change', function (e) { setSpin(e.target.checked); });
     $('options').appendChild(spin);
@@ -359,6 +400,10 @@
     if (tourStops().length < 2) $('btn-tour').hidden = true;
     $('readout').textContent = HINT;
     $('app').addEventListener('keydown', onViewKey);
+    // Drop the heading of any group that ended up with nothing in it.
+    Array.prototype.forEach.call(document.querySelectorAll('#sidebar section'), function (group) {
+      if (!group.querySelector('button:not([hidden]), input')) group.hidden = true;
+    });
 
     document.addEventListener('keydown', function (e) {
       var typing = e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox');
@@ -443,5 +488,6 @@
     return render(currentScene().camera || config.camera);
   }).then(function () {
     $('loading').classList.add('hidden');
+    $('stage').classList.add('ready');
   }).catch(fail);
 })();

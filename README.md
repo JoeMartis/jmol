@@ -59,6 +59,10 @@ which buttons to offer. `molview.js` turns that into the page and `molview.css` 
 format is described at the top of `molview.js`. `molstar/` holds the Mol* 5.14.0 viewer (MIT).
 
 - Structure files are loaded unmodified. A page only chooses what is drawn and where the camera looks.
+- "Enhanced rendering" (on by default except on touch devices, with a checkbox to turn it off) adds
+  soft shading in crevices, a second light, thin outlines, a slightly glossy finish and a backdrop
+  that fades toward the edges. It changes lighting only, never what is drawn or its base color, and
+  costs roughly half again as much graphics work per frame.
 - Chains, colors and buttons were copied from the JSmol pages. The saved viewpoints ("Move to View
   1" and so on) were recovered by measuring where JSmol draws a sample of atoms for each one.
 - Mol* cannot open a PyMOL session, so the CarD page uses `CarD_session_CarD.pdb` and
