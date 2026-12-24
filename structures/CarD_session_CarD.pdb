@@ -1,5 +1,16 @@
 REMARK   Coordinates exported unchanged from the PyMOL session full_align_patchhighlight_colors.pse
 REMARK   CarD (chain A), session atoms 1-1293
+REMARK   Helix and strand records are the session's own assignments, read from the .pse file
+HELIX    1   1 ALA A   53  GLY A   58  1                                   6    
+HELIX    2   2 ALA A   64  GLY A   78  1                                  15    
+HELIX    3   3 GLN A   85  GLY A  120  1                                  36    
+HELIX    4   4 PRO A  122  LEU A  144  1                                  23    
+HELIX    5   5 THR A  147  GLY A  160  1                                  14    
+SHEET    1  S1 1 LYS A   9  VAL A  11  0                                        
+SHEET    1  S2 1 VAL A  17  VAL A  28  0                                        
+SHEET    1  S3 1 VAL A  31  PHE A  40  0                                        
+SHEET    1  S4 1 SER A  45  PRO A  50  0                                        
+SHEET    1  S5 1 ARG A  60  LYS A  61  0                                        
 ATOM      1  N   GLU A   3      83.813  -0.541  77.973  1.00 98.61           N  
 ATOM      2  CA  GLU A   3      85.075   0.182  77.890  1.00 98.93           C  
 ATOM      3  C   GLU A   3      84.881   1.638  77.502  1.00 96.38           C  

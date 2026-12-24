@@ -65,10 +65,12 @@ format is described at the top of `molview.js`. `molstar/` holds the Mol* 5.14.0
   costs roughly half again as much graphics work per frame.
 - Chains, colors and buttons were copied from the JSmol pages. The saved viewpoints ("Move to View
   1" and so on) were recovered by measuring where JSmol draws a sample of atoms for each one.
-- Mol* cannot open a PyMOL session, so the CarD page uses `CarD_session_CarD.pdb` and
-  `CarD_session_RNAP_DNA.pdb`: the session's own coordinates for the molecules it displays, exported
-  with JSmol and checked against the session atom for atom (identical names and numbering,
-  coordinates within 0.0005 Å). The session's fourth molecule is never displayed and is left out.
+- Mol* cannot open a PyMOL session, so the CarD page uses `CarD_session_CarD.pdb` (chain A of the
+  session's 4L5G) and `CarD_session_RNAP_DNA.pdb` (its 1L9Z): the session's own coordinates for the
+  molecules it displays, checked against the session atom for atom (identical names and numbering,
+  coordinates within 0.0005 Å). CarD's helix and strand records are also the session's own, read
+  from the `.pse` file; without them Mol* works out its own, which differed at 15 residues. The
+  session also holds 3MLQ and chain B of 4L5G, which it never displays; they are left out.
 - The Sak5 page adds views that draw the residues near the metal ions, the DNA and the other
   domain. Those lists are computed from the coordinates with the distance cutoffs given in its
   captions.
